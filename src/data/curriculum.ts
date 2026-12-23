@@ -141,13 +141,23 @@ export const curriculumLevels: CurriculumLevel[] = [
                 "type": "verb-arena-embedded",
                 "verbArenaData": {
                   "category": "common_verb",
-                  "limit": 4
+                  "limit": 6
                 },
                 "vocabularyCards": [
-                  { "word": "wake up", "translation": "despertarse", "past": "woke up", "past_participle": "woken up", "example": "I wake up early.", "exampleEs": "Me despierto temprano." },
-                  { "word": "eat breakfast", "translation": "desayunar", "past": "ate breakfast", "past_participle": "eaten breakfast", "example": "We eat breakfast together.", "exampleEs": "Desayunamos juntos." },
-                  { "word": "go to work", "translation": "ir al trabajo", "past": "went to work", "past_participle": "gone to work", "example": "They go to work by car.", "exampleEs": "Van al trabajo en carro." },
-                  { "word": "sleep", "translation": "dormir", "past": "slept", "past_participle": "slept", "example": "She sleeps eight hours.", "exampleEs": "Ella duerme ocho horas." }
+                  { "word": "wake up", "translation": "despertarse", "past": "woke up", "past_participle": "woken up", "example": "I wake up early every day.", "exampleEs": "Me despierto temprano todos los días." },
+                  { "word": "eat", "translation": "comer", "past": "ate", "past_participle": "eaten", "example": "We eat breakfast together.", "exampleEs": "Desayunamos juntos." },
+                  { "word": "drink", "translation": "beber / tomar", "past": "drank", "past_participle": "drunk", "example": "I drink hot coffee in the morning.", "exampleEs": "Tomo café caliente en la mañana." },
+                  { "word": "work", "translation": "trabajar", "past": "worked", "past_participle": "worked", "example": "They work from Monday to Friday.", "exampleEs": "Ellos trabajan de lunes a viernes." },
+                  { "word": "study", "translation": "estudiar", "past": "studied", "past_participle": "studied", "example": "I study English after work.", "exampleEs": "Estudio inglés después del trabajo." },
+                  { "word": "sleep", "translation": "dormir", "past": "slept", "past_participle": "slept", "example": "She sleeps eight hours every night.", "exampleEs": "Ella duerme ocho horas cada noche." }
+                ],
+                "verbsData": [
+                  { "verb": "wake up", "past": "woke up", "past_participle": "woken up", "meaning_es": "despertarse", "pronunciation": "/weɪk ʌp/", "example": "I wake up early every day.", "example_es": "Me despierto temprano todos los días." },
+                  { "verb": "eat", "past": "ate", "past_participle": "eaten", "meaning_es": "comer", "pronunciation": "/iːt/", "example": "We eat breakfast together.", "example_es": "Desayunamos juntos." },
+                  { "verb": "drink", "past": "drank", "past_participle": "drunk", "meaning_es": "beber / tomar", "pronunciation": "/drɪŋk/", "example": "I drink hot coffee in the morning.", "example_es": "Tomo café caliente en la mañana." },
+                  { "verb": "work", "past": "worked", "past_participle": "worked", "meaning_es": "trabajar", "pronunciation": "/wɜːrk/", "example": "They work from Monday to Friday.", "example_es": "Ellos trabajan de lunes a viernes." },
+                  { "verb": "study", "past": "studied", "past_participle": "studied", "meaning_es": "estudiar", "pronunciation": "/ˈstʌdi/", "example": "I study English after work.", "example_es": "Estudio inglés después del trabajo." },
+                  { "verb": "sleep", "past": "slept", "past_participle": "slept", "meaning_es": "dormir", "pronunciation": "/sliːp/", "example": "She sleeps eight hours every night.", "example_es": "Ella duerme ocho horas cada noche." }
                 ],
                 "bgColor": "bg-gradient-to-br from-slate-900 to-purple-950"
               }
@@ -180,8 +190,9 @@ export const curriculumLevels: CurriculumLevel[] = [
                 "description": "Escucha al profesor o el audio y responde la pregunta.",
                 "type": "listening-audio-teacher",
                 "listeningData": {
-                  "audioUrl": "https://www.w3schools.com/html/horse.mp3",
-                  "transcription": "In the morning, I always drink hot coffee and read the news. I don't eat heavy breakfast.",
+                  "audioUrl": "/audio/adults-listening/c-adults-basic-zero-1.mp3",
+                  "transcription": "In the morning, I always drink hot coffee and read the news. I don't eat a heavy breakfast.",
+                  "audioTeacherText": "In the morning, I always drink hot coffee and read the news. I don't eat a heavy breakfast.",
                   "question": "What does the speaker drink in the morning?",
                   "options": [
                     "Hot tea / Té caliente",

@@ -2175,7 +2175,7 @@ export function SlideRenderer({
               </div>
 
               {(() => {
-                const listeningText = slide.listeningData?.transcription || slide.listeningData?.audioTeacherText || '';
+                const listeningText = slide.listeningData?.transcription || slide.listeningData?.audioTeacherText || slide.listeningData?.transcript || '';
                 return (
                   <div className="flex-1 flex flex-row items-stretch gap-4 sm:gap-6 min-h-0 py-0.5">
                     {/* Left Column: Audio & Transcript */}
@@ -4044,7 +4044,7 @@ export function SlideRenderer({
 
           {/* Main layout */}
           {(() => {
-            const listeningText = slide.listeningData?.transcription || slide.listeningData?.audioTeacherText || '';
+            const listeningText = slide.listeningData?.transcription || slide.listeningData?.audioTeacherText || slide.listeningData?.transcript || '';
             return (
               <div className="flex-1 flex flex-row items-stretch gap-6 min-h-0 py-1">
                 {/* Left side: Audio Controls & Transcription */}

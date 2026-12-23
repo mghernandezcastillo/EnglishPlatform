@@ -96,6 +96,10 @@ export interface ClassSlide {
   listeningData?: {
     audioUrl: string;
     transcription?: string;
+    audioTeacherText?: string;
+    transcript?: string;
+    teacherName?: string;
+    title?: string;
     question?: string;
     options?: string[];
     correctOptionIndex?: number;
