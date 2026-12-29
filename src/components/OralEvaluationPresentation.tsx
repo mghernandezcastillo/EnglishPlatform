@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -24,6 +24,8 @@ import { evaluationPassed, ORAL_PASS_PERCENT, evaluationPercentage } from '../li
 import { Diploma } from './Diploma';
 import { VirtualEvaluationResult } from './VirtualEvaluationResult';
 import { playAudio, prepareAudio, stopAudio } from '../lib/audio';
+
+const OralQuestionBankView = lazy(() => import('./OralQuestionBankView').then(m => ({ default: m.OralQuestionBankView })));
 
 type CriterionId = 'listening' | 'communication' | 'grammar' | 'vocabulary' | 'pronunciation' | 'fluency';
 type RubricScores = Record<number, Partial<Record<CriterionId, number>>>;
@@ -176,6 +178,7 @@ export function OralEvaluationPresentation({
   const [isApproving, setIsApproving] = useState(false);
   const [isRefreshingVirtual, setIsRefreshingVirtual] = useState(false);
   const [oralSyncError, setOralSyncError] = useState(false);
+  const [showQuestionBankModal, setShowQuestionBankModal] = useState(false);
 
   const currentQuestion = questions[questionIndex];
   const currentScores = scores[questionIndex] || {};
@@ -395,7 +398,7 @@ export function OralEvaluationPresentation({
                     </button>
                     <button
                       type="button"
-                      onClick={() => window.open(oralQuestionsUrl, '_blank', 'noopener,noreferrer')}
+                      onClick={() => setShowQuestionBankModal(true)}
                       className="inline-flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-white/10 px-6 text-lg font-black text-white ring-1 ring-white/25 transition hover:bg-white/20 sm:w-auto"
                     >
                       <ExternalLink className="h-5 w-5" />
@@ -791,6 +794,18 @@ export function OralEvaluationPresentation({
           )}
         </AnimatePresence>
       </div>
+      <Suspense fallback={null}>
+        {showQuestionBankModal && (
+          <OralQuestionBankView
+            levelId={levelId}
+            levelTitle={levelTitle}
+            studentType={studentType}
+            studentName={studentName}
+            fallbackQuestions={questions}
+            onClose={() => setShowQuestionBankModal(false)}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

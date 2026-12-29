@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, useEffect } from 'react';
 import { dbAdmin } from '../lib/db';
-import { DbStudent, DbGroup, EvaluationRecord } from '../types';
+import { CurriculumLevel, DbStudent, DbGroup, EvaluationRecord } from '../types';
 import { Users, UserPlus, BookOpen, CalendarDays, ChevronLeft, LogOut, Save, Target, ExternalLink, RefreshCw, Mic2, Share } from 'lucide-react';
 import { avatars } from '../config';
 import { CurriculumView } from './CurriculumView';
@@ -15,8 +15,10 @@ import { MissionTeacherTab } from './missions/MissionTeacherTab';
 import type { StaffUser } from '../lib/staffAuth';
 import { StudentInterestsModal } from './StudentInterestsModal';
 import { getInterestById } from '../data/interestVideosCatalog';
+import { safeEncodeURIComponent } from '../lib/safeUrl';
 
 const AgendaMaven = lazy(() => import('../features/agenda/AgendaMaven'));
+const OralQuestionBankView = lazy(() => import('./OralQuestionBankView').then(m => ({ default: m.OralQuestionBankView })));
 
 interface TeacherDashboardProps {
   onBack: () => void;
@@ -35,6 +37,7 @@ export function TeacherDashboard({ onBack, onEnterAsStudent, staffUser, onSignOu
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showStudentInterestsModal, setShowStudentInterestsModal] = useState(false);
   const [isFirstTimeInterestPrompt, setIsFirstTimeInterestPrompt] = useState(false);
+  const [questionBankLevel, setQuestionBankLevel] = useState<CurriculumLevel | null>(null);
 
   const handleOpenStudentCard = (st: DbStudent) => {
     setSelectedStudent(st);
@@ -419,24 +422,30 @@ export function TeacherDashboard({ onBack, onEnterAsStudent, staffUser, onSignOu
                                     {classesCompleted ? 'Abrir presentación del examen oral' : 'Presentar examen oral (Vista previa)'}
                                 </button>
                                 <button
-                                    onClick={() => {
-                                        const url = `${window.location.origin}/?preguntasOrales=${encodeURIComponent(currentLevelObj.id)}&type=${encodeURIComponent(selectedStudent.type || 'adulto')}`;
-                                        window.open(url, '_blank', 'noopener,noreferrer');
-                                    }}
+                                    type="button"
+                                    onClick={() => setQuestionBankLevel(currentLevelObj)}
                                     className="mb-2 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-amber-300 bg-white px-4 py-3 font-black text-amber-900 transition hover:bg-amber-100"
                                 >
                                     <ExternalLink className="h-5 w-5" /> Abrir banco de preguntas
                                 </button>
-                                <button
-                                    onClick={() => {
-                                        const qText = currentLevelObj.oralEvaluation?.map(q => `*${q.topic}*: ${q.question}`).join('\n\n');
-                                        const msg = `¡Hola ${selectedStudent.name}! Aquí están las preguntas para practicar tu examen oral de ${currentLevelObj.title}:\n\n${qText}`;
-                                        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-                                    }}
-                                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-300 bg-white px-4 py-3 font-bold text-amber-800 transition hover:bg-amber-100"
-                                >
-                                    <Share className="h-4 w-4" /> Compartir preguntas por WhatsApp
-                                </button>
+                                {(() => {
+                                    const qText = (currentLevelObj.oralEvaluation || []).map(q => `*${q.topic}*: ${q.question}`).join('\n\n');
+                                    const msg = `¡Hola ${selectedStudent.name}! Aquí están las preguntas para practicar tu examen oral de ${currentLevelObj.title}:\n\n${qText}`;
+                                    return (
+                                        <a
+                                            href={`https://wa.me/?text=${safeEncodeURIComponent(msg)}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            onClick={() => {
+                                                navigator.clipboard?.writeText(msg).catch(() => {});
+                                                showToast('Preguntas copiadas y abriendo WhatsApp...');
+                                            }}
+                                            className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-300 bg-white px-4 py-3 font-bold text-amber-800 transition hover:bg-amber-100 no-underline"
+                                        >
+                                            <Share className="h-4 w-4" /> Compartir preguntas por WhatsApp
+                                        </a>
+                                    );
+                                })()}
                             </div>
                         )}
                         {hasVirtualEvaluation && (
@@ -458,16 +467,24 @@ export function TeacherDashboard({ onBack, onEnterAsStudent, staffUser, onSignOu
                                 >
                                   <RefreshCw className="h-4 w-4" /> Actualizar resultado
                                 </button>
-                                <button
-                                    onClick={() => {
-                                        const url = `${window.location.origin}/?evaluacion=${currentLevelObj?.id}&student=${encodeURIComponent(selectedStudent.name)}&type=${encodeURIComponent(selectedStudent.type || 'adulto')}&studentId=${encodeURIComponent(selectedStudent.id)}`;
-                                        const msg = `¡Hola ${selectedStudent.name}! Aquí está tu enlace directo para realizar el examen virtual del nivel ${currentLevelObj?.title}. ¡Mucho éxito!\n\n${url}`;
-                                        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-                                    }}
-                                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl w-full text-center transition-all"
-                                >
-                                    Enviar Enlace de Examen
-                                </button>
+                                {(() => {
+                                    const url = `${window.location.origin}/?evaluacion=${encodeURIComponent(currentLevelObj?.id || '')}&student=${encodeURIComponent(selectedStudent.name)}&type=${encodeURIComponent(selectedStudent.type || 'adulto')}&studentId=${encodeURIComponent(selectedStudent.id)}`;
+                                    const msg = `¡Hola ${selectedStudent.name}! Aquí está tu enlace directo para realizar el examen virtual del nivel ${currentLevelObj?.title}. ¡Mucho éxito!\n\n${url}`;
+                                    return (
+                                        <a
+                                            href={`https://wa.me/?text=${safeEncodeURIComponent(msg)}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            onClick={() => {
+                                                navigator.clipboard?.writeText(msg).catch(() => {});
+                                                showToast('Enlace copiado y abriendo WhatsApp...');
+                                            }}
+                                            className="block bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl w-full text-center transition-all no-underline"
+                                        >
+                                            Enviar Enlace de Examen
+                                        </a>
+                                    );
+                                })()}
                             </div>
                         )}
                     </div>
@@ -529,6 +546,18 @@ export function TeacherDashboard({ onBack, onEnterAsStudent, staffUser, onSignOu
                 showToast('Gustos del estudiante guardados en Supabase.');
               }}
             />
+            <Suspense fallback={null}>
+              {questionBankLevel && (
+                <OralQuestionBankView
+                  levelId={questionBankLevel.id}
+                  levelTitle={questionBankLevel.title}
+                  studentType={selectedStudent.type || 'adulto'}
+                  studentName={selectedStudent.name}
+                  fallbackQuestions={questionBankLevel.oralEvaluation}
+                  onClose={() => setQuestionBankLevel(null)}
+                />
+              )}
+            </Suspense>
         </div>
       </div>
     );

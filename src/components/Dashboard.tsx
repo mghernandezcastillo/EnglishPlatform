@@ -1,7 +1,7 @@
-import { useCallback, useState, useEffect, useRef } from 'react';
+import { lazy, Suspense, useCallback, useState, useEffect, useRef } from 'react';
 import { CurriculumClass, CurriculumLevel, EvaluationRecord } from '../types';
 import { motion, AnimatePresence } from 'motion/react';
-import { BookOpen, CheckCircle, Play, Sparkles, Layers, ArrowLeft, GraduationCap, Clock, ChevronDown, Users, Share, Trophy, ClipboardCheck, Braces, Search, Mic2, RefreshCw, ExternalLink, MoreHorizontal, Compass } from 'lucide-react';
+import { BookOpen, Check, CheckCircle, Play, Sparkles, Layers, ArrowLeft, GraduationCap, Clock, ChevronDown, Users, Share, Trophy, ClipboardCheck, Braces, Search, Mic2, RefreshCw, ExternalLink, MoreHorizontal, Compass } from 'lucide-react';
 import { studentConfig, avatars } from '../config';
 import { LibraryCategories } from './LibraryCategories';
 import { libraryLessons } from '../data/libraryLessons';
@@ -17,6 +17,9 @@ import { dbAdmin } from '../lib/db';
 import { evaluationPassed, latestEvaluation } from '../lib/evaluationResults';
 import { VirtualEvaluationResult } from './VirtualEvaluationResult';
 import { NextClassCard } from './NextClassCard';
+import { safeEncodeURIComponent } from '../lib/safeUrl';
+
+const OralQuestionBankView = lazy(() => import('./OralQuestionBankView').then(m => ({ default: m.OralQuestionBankView })));
 
 interface DashboardProps {
   completedLessonIds: string[];
@@ -70,8 +73,42 @@ export function Dashboard({ completedLessonIds, approvedLevelIds, userLevel, stu
   const [presentingSession, setPresentingSession] = useState<{ cls: CurriculumClass; initialTarget: 'start' | 'homework' } | null>(null);
   const [evaluatingClass, setEvaluatingClass] = useState<{ id: string, title: string } | null>(null);
   const [oralExamLevel, setOralExamLevel] = useState<CurriculumLevel | null>(null);
+  const [questionBankLevel, setQuestionBankLevel] = useState<CurriculumLevel | null>(null);
+  const [copiedShareKey, setCopiedShareKey] = useState<string | null>(null);
   const [evaluationRecords, setEvaluationRecords] = useState<EvaluationRecord[]>([]);
   const [isRefreshingEvaluations, setIsRefreshingEvaluations] = useState(false);
+
+  const copyTextWithFeedback = (text: string, key: string) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {
+        try {
+          const textArea = document.createElement('textarea');
+          textArea.value = text;
+          textArea.style.position = 'fixed';
+          textArea.style.opacity = '0';
+          document.body.appendChild(textArea);
+          textArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textArea);
+        } catch {}
+      });
+    } else {
+      try {
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        textArea.style.position = 'fixed';
+        textArea.style.opacity = '0';
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+      } catch {}
+    }
+    setCopiedShareKey(key);
+    window.setTimeout(() => {
+      setCopiedShareKey((current) => (current === key ? null : current));
+    }, 3000);
+  };
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const moreMenuRef = useRef<HTMLDivElement>(null);
   const isPresentingRef = useRef(false);
@@ -835,10 +872,7 @@ export function Dashboard({ completedLessonIds, approvedLevelIds, userLevel, stu
                                           </p>
                                           <button
                                             type="button"
-                                            onClick={() => {
-                                              const url = `${window.location.origin}/?preguntasOrales=${encodeURIComponent(level.id)}&type=${encodeURIComponent(studentType || 'adulto')}`;
-                                              window.open(url, '_blank', 'noopener,noreferrer');
-                                            }}
+                                            onClick={() => setQuestionBankLevel(level)}
                                             className="mb-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-amber-300 bg-white px-4 py-3 font-black text-amber-900 transition hover:bg-amber-100"
                                           >
                                             <ExternalLink className="h-5 w-5" />
@@ -854,17 +888,24 @@ export function Dashboard({ completedLessonIds, approvedLevelIds, userLevel, stu
                                                <Mic2 className="h-5 w-5" />
                                                {oralPassed ? 'Ver resultado oral' : areClassesCompleted ? 'Presentar examen oral' : 'Presentar examen oral (Vista previa)'}
                                            </button>
-                                           <button
-                                               onClick={() => {
-                                                   const qText = level.oralEvaluation?.map(q => `*${q.topic}*: ${q.question}`).join('\n\n');
-                                                   const msg = `Hola, quiero practicar las preguntas del examen oral de ${level.title}:\n\n${qText}`;
-                                                   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-                                               }}
-                                               className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-300 bg-white px-4 py-3 font-bold text-amber-800 transition hover:bg-amber-100"
-                                           >
-                                               <Share className="w-4 h-4" />
-                                               Compartir preguntas
-                                           </button>
+                                           {(() => {
+                                             const qText = (level.oralEvaluation || []).map(q => `*${q.topic}*: ${q.question}`).join('\n\n');
+                                             const msg = `Hola, quiero practicar las preguntas del examen oral de ${level.title}:\n\n${qText}`;
+                                             const shareKey = `oral-${level.id}`;
+                                             const isCopied = copiedShareKey === shareKey;
+                                             return (
+                                               <a
+                                                 href={`https://wa.me/?text=${safeEncodeURIComponent(msg)}`}
+                                                 target="_blank"
+                                                 rel="noopener noreferrer"
+                                                 onClick={() => copyTextWithFeedback(msg, shareKey)}
+                                                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-300 bg-white px-4 py-3 font-bold text-amber-800 transition hover:bg-amber-100 no-underline"
+                                               >
+                                                 {isCopied ? <Check className="w-4 h-4 text-emerald-600" /> : <Share className="w-4 h-4" />}
+                                                 {isCopied ? '¡Copiado y abriendo!' : 'Compartir preguntas'}
+                                               </a>
+                                             );
+                                           })()}
                                        </div>
                                    </div>
                                )}
@@ -899,28 +940,35 @@ export function Dashboard({ completedLessonIds, approvedLevelIds, userLevel, stu
                                              {isRefreshingEvaluations ? 'Consultando resultado...' : 'Actualizar resultado del estudiante'}
                                            </button>
                                        </div>
-                                       <div className="w-full flex gap-2 mt-4">
-                                           <button 
-                                               onClick={() => {
-                                                   window.open(`/?evaluacion=${level.id}&student=${encodeURIComponent(studentName || '')}&type=${encodeURIComponent(studentType || 'adulto')}${studentId ? `&studentId=${encodeURIComponent(studentId)}` : ''}`, '_blank');
-                                               }}
-                                               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 font-bold text-white shadow-sm transition-all hover:bg-emerald-700"
-                                           >
+                                       {(() => {
+                                         const virtualUrl = `${window.location.origin}/?evaluacion=${encodeURIComponent(level.id)}&student=${encodeURIComponent(studentName || '')}&type=${encodeURIComponent(studentType || 'adulto')}${studentId ? `&studentId=${encodeURIComponent(studentId)}` : ''}`;
+                                         const virtualMsg = `Aquí está mi enlace para realizar el examen virtual de ${level.title}:\n\n${virtualUrl}`;
+                                         const shareKey = `virtual-${level.id}`;
+                                         const isCopied = copiedShareKey === shareKey;
+                                         return (
+                                           <div className="w-full flex gap-2 mt-4">
+                                             <a
+                                               href={virtualUrl}
+                                               target="_blank"
+                                               rel="noopener noreferrer"
+                                               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 font-bold text-white shadow-sm transition-all hover:bg-emerald-700 no-underline"
+                                             >
                                                {virtualPassed ? 'Ver examen' : oralPassed ? 'Tomar examen' : 'Tomar examen / Vista previa'}
                                                <Play className="w-4 h-4 fill-current" />
-                                           </button>
-                                           <button 
-                                               onClick={() => {
-                                                   const url = `${window.location.origin}/?evaluacion=${level.id}&student=${encodeURIComponent(studentName || '')}&type=${encodeURIComponent(studentType || 'adulto')}${studentId ? `&studentId=${encodeURIComponent(studentId)}` : ''}`;
-                                                   const msg = `Aquí está mi enlace para realizar el examen virtual de ${level.title}:\n\n${url}`;
-                                                   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-                                               }}
-                                               className="flex items-center justify-center rounded-xl bg-emerald-800 px-4 py-3 font-bold text-white shadow-sm transition-all hover:bg-emerald-900"
-                                               title="Compartir enlace"
-                                           >
-                                              <Share className="w-5 h-5" />
-                                          </button>
-                                      </div>
+                                             </a>
+                                             <a
+                                               href={`https://wa.me/?text=${safeEncodeURIComponent(virtualMsg)}`}
+                                               target="_blank"
+                                               rel="noopener noreferrer"
+                                               onClick={() => copyTextWithFeedback(virtualMsg, shareKey)}
+                                               className="flex items-center justify-center rounded-xl bg-emerald-800 px-4 py-3 font-bold text-white shadow-sm transition-all hover:bg-emerald-900 no-underline"
+                                               title={isCopied ? '¡Enlace copiado!' : 'Compartir enlace'}
+                                             >
+                                               {isCopied ? <Check className="w-5 h-5" /> : <Share className="w-5 h-5" />}
+                                             </a>
+                                           </div>
+                                         );
+                                       })()}
                                   </div>
                           </div>
                         )}
@@ -1056,6 +1104,18 @@ export function Dashboard({ completedLessonIds, approvedLevelIds, userLevel, stu
           />
         )}
       </AnimatePresence>
+      <Suspense fallback={null}>
+        {questionBankLevel && (
+          <OralQuestionBankView
+            levelId={questionBankLevel.id}
+            levelTitle={questionBankLevel.title}
+            studentType={studentType || 'adulto'}
+            studentName={displayStudentName}
+            fallbackQuestions={questionBankLevel.oralEvaluation}
+            onClose={() => setQuestionBankLevel(null)}
+          />
+        )}
+      </Suspense>
     </>
   );
 }
