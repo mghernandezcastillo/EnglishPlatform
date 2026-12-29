@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronLeft, ChevronRight, X, Sparkles, Check, Trophy } from 'lucide-react';
 import { CurriculumClass, ClassSection, ClassSlide } from '../types';
@@ -6,6 +6,9 @@ import { SlideRenderer } from './SlideRenderer';
 import { enhancePresentationClass } from '../lib/presentationEnhancer';
 import { fireClassCompletionConfetti } from '../lib/celebration';
 import { TeacherMissionFlashWidget } from './missions/TeacherMissionFlashWidget';
+import { supabase } from '../lib/supabase';
+
+const ParentRecapModal = lazy(() => import('./ParentRecapModal').then(m => ({ default: m.ParentRecapModal })));
 
 interface PresentationViewerProps {
   cls: CurriculumClass;
@@ -230,6 +233,51 @@ export function PresentationViewer({ cls, onClose, onComplete, studentId, studen
   const experimentalSpeakingEnabled = import.meta.env.VITE_EXPERIMENTAL_SPEAKING_ASSESSMENT === 'true';
   const enhancedClass = useMemo(() => enhancePresentationClass(cls), [cls]);
   const [isCompletedModalOpen, setIsCompletedModalOpen] = useState(false);
+  const [showParentRecapModal, setShowParentRecapModal] = useState(false);
+  const [activeStudentProfile, setActiveStudentProfile] = useState<{
+    id: string;
+    name: string;
+    type?: string;
+    parent_report_enabled?: boolean;
+    parent_name?: string;
+    parent_whatsapp?: string;
+  } | null>(() => {
+    try {
+      const raw = localStorage.getItem('active_student_profile');
+      if (raw && raw.startsWith('{')) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.id && (!studentId || parsed.id === studentId)) {
+          return parsed;
+        }
+      }
+    } catch {}
+    return null;
+  });
+
+  useEffect(() => {
+    const resolvedId = studentId || activeStudentProfile?.id;
+    if (!resolvedId) return;
+    let cancelled = false;
+    supabase
+      .from('students')
+      .select('id, name, type, parent_report_enabled, parent_name, parent_whatsapp')
+      .eq('id', resolvedId)
+      .single()
+      .then(({ data }) => {
+        if (cancelled || !data) return;
+        setActiveStudentProfile(data);
+        try {
+          const raw = localStorage.getItem('active_student_profile');
+          const prev = raw && raw.startsWith('{') ? JSON.parse(raw) : {};
+          localStorage.setItem('active_student_profile', JSON.stringify({ ...prev, ...data }));
+        } catch {}
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [studentId]);
+
+  const parentReportEnabled = Boolean(activeStudentProfile?.parent_report_enabled && activeStudentProfile?.id);
 
   // Flatten all slides from sections (memoized)
   const allSlides = useMemo(() => {
@@ -387,6 +435,21 @@ export function PresentationViewer({ cls, onClose, onComplete, studentId, studen
         </div>
 
         <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+          {parentReportEnabled && (
+            <button
+              type="button"
+              onClick={() => setShowParentRecapModal(true)}
+              className={`hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black transition-all border hover:scale-105 active:scale-95 cursor-pointer ${
+                safeIndex >= allSlides.length - 2
+                  ? 'bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 text-white border-indigo-200 shadow-md shadow-indigo-500/40'
+                  : 'bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-100 border-indigo-400/50'
+              }`}
+              title="Compartir resumen y preguntas con los padres"
+            >
+              <span>👨‍👩‍👧</span>
+              <span>Padres</span>
+            </button>
+          )}
           {onComplete && (
             <button
               onClick={handleTriggerComplete}
@@ -504,6 +567,8 @@ export function PresentationViewer({ cls, onClose, onComplete, studentId, studen
                 hideTeacherNote={false}
                 studentId={studentId}
                 studentName={studentName}
+                parentReportEnabled={parentReportEnabled}
+                onOpenParentRecap={() => setShowParentRecapModal(true)}
                 className="w-full h-full select-text"
               />
             </div>
@@ -616,6 +681,16 @@ export function PresentationViewer({ cls, onClose, onComplete, studentId, studen
                 transition={{ delay: 0.3 }}
                 className="w-full pt-2 flex flex-col gap-2"
               >
+                {parentReportEnabled && (
+                  <button
+                    type="button"
+                    onClick={() => setShowParentRecapModal(true)}
+                    className="w-full py-3 px-6 rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-600 hover:from-indigo-400 hover:to-fuchsia-500 font-black text-sm sm:text-base text-white shadow-xl shadow-indigo-500/35 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer border border-indigo-300/60"
+                  >
+                    <span>👨‍👩‍👧</span>
+                    <span>Enviar Reporte a Padres</span>
+                  </button>
+                )}
                 <button
                   onClick={handleFinalizeAndClose}
                   className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-green-600 hover:from-emerald-400 hover:to-green-500 font-black text-base sm:text-lg text-white shadow-xl shadow-emerald-500/40 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer border border-emerald-300/60"
@@ -628,6 +703,39 @@ export function PresentationViewer({ cls, onClose, onComplete, studentId, studen
           </motion.div>
         )}
       </AnimatePresence>
+
+      {showParentRecapModal && activeStudentProfile && (
+        <Suspense fallback={null}>
+          <ParentRecapModal
+            isOpen={showParentRecapModal}
+            onClose={() => setShowParentRecapModal(false)}
+            student={{
+              id: activeStudentProfile.id,
+              name: studentName || activeStudentProfile.name,
+              type: activeStudentProfile.type,
+              parent_name: activeStudentProfile.parent_name,
+              parent_whatsapp: activeStudentProfile.parent_whatsapp,
+            }}
+            cls={{
+              id: cls.id,
+              title: cls.title,
+              levelLabel: enhancedClass.levelTitle,
+            }}
+            onStudentParentUpdated={(updates) => {
+              setActiveStudentProfile((prev) => {
+                if (!prev) return prev;
+                const next = { ...prev, ...updates };
+                try {
+                  const raw = localStorage.getItem('active_student_profile');
+                  const stored = raw && raw.startsWith('{') ? JSON.parse(raw) : {};
+                  localStorage.setItem('active_student_profile', JSON.stringify({ ...stored, ...updates }));
+                } catch {}
+                return next;
+              });
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

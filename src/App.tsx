@@ -33,6 +33,7 @@ const OralQuestionBankView = lazy(() => import('./components/OralQuestionBankVie
 const MissionHub = lazy(() => import('./components/missions/MissionHub').then(m => ({ default: m.MissionHub })));
 const DeepTalk = lazy(() => import('./components/DeepTalk').then(m => ({ default: m.DeepTalk })));
 const StudentInterestsModal = lazy(() => import('./components/StudentInterestsModal').then(m => ({ default: m.StudentInterestsModal })));
+const ParentRecapView = lazy(() => import('./components/ParentRecapView').then(m => ({ default: m.ParentRecapView })));
 
 const LazyFallback = () => (
   <div className="fixed inset-0 z-50 bg-slate-900/80 flex items-center justify-center">
@@ -69,7 +70,8 @@ export default function App() {
         params.get('structure_report') ||
         params.get('activity') ||
         params.get('classId') ||
-        params.get('lesson')
+        params.get('lesson') ||
+        params.get('parentRecap')
       );
     };
 
@@ -439,9 +441,14 @@ export default function App() {
   const evalLevelId = urlParams.get('evaluacion');
   const certificateLevelId = urlParams.get('certificado');
   const oralQuestionsLevelId = urlParams.get('preguntasOrales');
+  const parentRecapId = urlParams.get('parentRecap');
   
   const path = window.location.pathname;
   
+  if (parentRecapId) {
+    return <Suspense fallback={<LazyFallback />}><ParentRecapView recapId={parentRecapId} /></Suspense>;
+  }
+
   if (evalLevelId) {
     return <Suspense fallback={<LazyFallback />}><VirtualEvaluationView levelId={evalLevelId} /></Suspense>;
   }

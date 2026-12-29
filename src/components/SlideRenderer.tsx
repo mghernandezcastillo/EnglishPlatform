@@ -78,6 +78,8 @@ interface SlideRendererProps {
   className?: string;
   studentId?: string | null;
   studentName?: string;
+  parentReportEnabled?: boolean;
+  onOpenParentRecap?: () => void;
   /**
    * Renders at 1280×720 and CSS-scales to the wrapper.
    * Wrapper must have a fixed width; height is auto (aspect-ratio: 16/9).
@@ -889,6 +891,8 @@ export function SlideRenderer({
   compact = false,
   studentId,
   studentName,
+  parentReportEnabled,
+  onOpenParentRecap,
 }: SlideRendererProps) {
   const activeStudentId = useMemo(() => {
     if (studentId) return studentId;
@@ -3821,7 +3825,16 @@ export function SlideRenderer({
           </div>
         </div>
       ) : isHomeworkSlide ? (
-        <HomeworkSlideCard slide={slide} cls={cls} teacherNote={section.action} isLastSlide={isLastSlide} onComplete={onComplete} studentName={studentName} />
+        <HomeworkSlideCard
+          slide={slide}
+          cls={cls}
+          teacherNote={section.action}
+          isLastSlide={isLastSlide}
+          onComplete={onComplete}
+          studentName={studentName}
+          parentReportEnabled={parentReportEnabled}
+          onOpenParentRecap={onOpenParentRecap}
+        />
       ) : isVideoHomeworkSlide ? (
         <VideoHomeworkSlideCard slide={slide} cls={cls} teacherNote={section.action} isLastSlide={isLastSlide} onComplete={onComplete} studentName={studentName} />
       ) : isSpeakingBossBattle ? (

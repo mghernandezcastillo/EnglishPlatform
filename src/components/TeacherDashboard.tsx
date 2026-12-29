@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState, useEffect } from 'react';
 import { dbAdmin } from '../lib/db';
-import { CurriculumLevel, DbStudent, DbGroup, EvaluationRecord } from '../types';
-import { Users, UserPlus, BookOpen, CalendarDays, ChevronLeft, LogOut, Save, Target, ExternalLink, RefreshCw, Mic2, Share } from 'lucide-react';
+import { CurriculumLevel, DbStudent, DbGroup, EvaluationRecord, ParentClassRecapRecord } from '../types';
+import { Users, UserPlus, BookOpen, CalendarDays, ChevronLeft, LogOut, Save, Target, ExternalLink, RefreshCw, Mic2, Share, MessageCircle, Eye, Clock, Copy } from 'lucide-react';
 import { avatars } from '../config';
 import { CurriculumView } from './CurriculumView';
 import { useCurriculum } from '../hooks/useCurriculum';
@@ -16,9 +16,11 @@ import type { StaffUser } from '../lib/staffAuth';
 import { StudentInterestsModal } from './StudentInterestsModal';
 import { getInterestById } from '../data/interestVideosCatalog';
 import { safeEncodeURIComponent } from '../lib/safeUrl';
+import { parentRecapService } from '../lib/parentRecapService';
 
 const AgendaMaven = lazy(() => import('../features/agenda/AgendaMaven'));
 const OralQuestionBankView = lazy(() => import('./OralQuestionBankView').then(m => ({ default: m.OralQuestionBankView })));
+const ParentRecapModal = lazy(() => import('./ParentRecapModal').then(m => ({ default: m.ParentRecapModal })));
 
 interface TeacherDashboardProps {
   onBack: () => void;
@@ -38,6 +40,10 @@ export function TeacherDashboard({ onBack, onEnterAsStudent, staffUser, onSignOu
   const [showStudentInterestsModal, setShowStudentInterestsModal] = useState(false);
   const [isFirstTimeInterestPrompt, setIsFirstTimeInterestPrompt] = useState(false);
   const [questionBankLevel, setQuestionBankLevel] = useState<CurriculumLevel | null>(null);
+  const [showParentRecapModal, setShowParentRecapModal] = useState(false);
+  const [parentRecapClassId, setParentRecapClassId] = useState('');
+  const [studentParentRecaps, setStudentParentRecaps] = useState<ParentClassRecapRecord[]>([]);
+  const [loadingParentRecaps, setLoadingParentRecaps] = useState(false);
 
   const handleOpenStudentCard = (st: DbStudent) => {
     setSelectedStudent(st);
@@ -52,7 +58,16 @@ export function TeacherDashboard({ onBack, onEnterAsStudent, staffUser, onSignOu
   };
 
   const [isCreatingStudent, setIsCreatingStudent] = useState(false);
-  const [newStudent, setNewStudent] = useState({ name: '', avatar_id: 'female', level: 'Basic Zero', type: 'adulto', group_id: '' });
+  const [newStudent, setNewStudent] = useState({
+    name: '',
+    avatar_id: 'female',
+    level: 'Basic Zero',
+    type: 'adulto',
+    group_id: '',
+    parent_report_enabled: false,
+    parent_name: '',
+    parent_whatsapp: '',
+  });
 
   const [isCreatingGroup, setIsCreatingGroup] = useState(false);
   const [newGroupName, setNewGroupName] = useState('');
@@ -75,6 +90,42 @@ export function TeacherDashboard({ onBack, onEnterAsStudent, staffUser, onSignOu
   useEffect(() => {
     loadData();
   }, []);
+
+  useEffect(() => {
+    if (!selectedStudent?.id || !selectedStudent.parent_report_enabled) {
+      setStudentParentRecaps([]);
+      return;
+    }
+    let cancelled = false;
+    setLoadingParentRecaps(true);
+    parentRecapService
+      .getRecapsForStudent(selectedStudent.id)
+      .then((rows) => {
+        if (!cancelled) setStudentParentRecaps(rows);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingParentRecaps(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedStudent?.id, selectedStudent?.parent_report_enabled]);
+
+  const handleToggleParentReport = async () => {
+    if (!selectedStudent) return;
+    const nextVal = !selectedStudent.parent_report_enabled;
+    const ok = await dbAdmin.updateStudent(selectedStudent.id, { parent_report_enabled: nextVal });
+    const updated = { ...selectedStudent, parent_report_enabled: nextVal };
+    setSelectedStudent(updated);
+    setStudents((curr) => curr.map((s) => (s.id === updated.id ? updated : s)));
+    showToast(
+      ok
+        ? nextVal
+          ? '👨‍👩‍👧 Reporte para padres ACTIVADO en este perfil.'
+          : 'Reporte para padres desactivado.'
+        : 'Actualizado localmente (revisa conexión a Supabase).'
+    );
+  };
 
   const loadData = async () => {
     const s = await dbAdmin.getStudents();
@@ -121,10 +172,22 @@ export function TeacherDashboard({ onBack, onEnterAsStudent, staffUser, onSignOu
       level: newStudent.level,
       type: newStudent.type,
       group_id: newStudent.group_id || undefined,
+      parent_report_enabled: newStudent.parent_report_enabled,
+      parent_name: newStudent.parent_name.trim(),
+      parent_whatsapp: newStudent.parent_whatsapp.trim(),
       teacher_id: staffUser.role === 'teacher' ? staffUser.id : undefined
     });
     setIsCreatingStudent(false);
-    setNewStudent({ name: '', avatar_id: 'female', level: 'Basic Zero', type: 'adulto', group_id: '' });
+    setNewStudent({
+      name: '',
+      avatar_id: 'female',
+      level: 'Basic Zero',
+      type: 'adulto',
+      group_id: '',
+      parent_report_enabled: false,
+      parent_name: '',
+      parent_whatsapp: '',
+    });
     loadData();
   };
 
@@ -222,6 +285,39 @@ export function TeacherDashboard({ onBack, onEnterAsStudent, staffUser, onSignOu
                             </select>
                           </div>
                         </div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-emerald-50/70 border border-emerald-200 p-4 rounded-2xl">
+                          <div className="flex items-center justify-between md:justify-start gap-3">
+                            <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(selectedStudent.parent_report_enabled)}
+                                onChange={(e) => setSelectedStudent({ ...selectedStudent, parent_report_enabled: e.target.checked })}
+                                className="w-4 h-4 accent-emerald-600 rounded"
+                              />
+                              <span className="text-sm font-bold text-emerald-950">👨‍👩‍👧 Reporte para Padres</span>
+                            </label>
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-emerald-900 mb-1">Nombre del Acudiente (Opcional)</label>
+                            <input
+                              type="text"
+                              value={selectedStudent.parent_name || ''}
+                              onChange={(e) => setSelectedStudent({ ...selectedStudent, parent_name: e.target.value })}
+                              placeholder="Ej: Mamá / Carlos"
+                              className="w-full px-3 py-2 border border-emerald-200 rounded-xl bg-white text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-emerald-900 mb-1">WhatsApp del Acudiente (Opcional)</label>
+                            <input
+                              type="tel"
+                              value={selectedStudent.parent_whatsapp || ''}
+                              onChange={(e) => setSelectedStudent({ ...selectedStudent, parent_whatsapp: e.target.value })}
+                              placeholder="Ej: 300 123 4567"
+                              className="w-full px-3 py-2 border border-emerald-200 rounded-xl bg-white text-sm"
+                            />
+                          </div>
+                        </div>
                         <div className="w-full">
                            <label className="block text-sm font-medium text-gray-700 mb-1">Avatar</label>
                            <div className="flex gap-2 bg-slate-50 p-2 rounded-xl overflow-x-auto w-full">
@@ -246,7 +342,10 @@ export function TeacherDashboard({ onBack, onEnterAsStudent, staffUser, onSignOu
                                     level: selectedStudent.level,
                                     type: selectedStudent.type,
                                     presentation_mode: selectedStudent.presentation_mode || 'studio',
-                                    avatar_id: selectedStudent.avatar_id
+                                    avatar_id: selectedStudent.avatar_id,
+                                    parent_report_enabled: Boolean(selectedStudent.parent_report_enabled),
+                                    parent_name: (selectedStudent.parent_name || '').trim(),
+                                    parent_whatsapp: (selectedStudent.parent_whatsapp || '').trim(),
                                 });
                                 if (selectedStudent.presentation_mode) {
                                   localStorage.setItem('maven_presentation_mode', selectedStudent.presentation_mode);
@@ -341,6 +440,38 @@ export function TeacherDashboard({ onBack, onEnterAsStudent, staffUser, onSignOu
                                      >
                                        <span>🎯 Gustos ({(selectedStudent.interests || []).length})</span>
                                      </button>
+
+                                     <button
+                                       type="button"
+                                       onClick={handleToggleParentReport}
+                                       title="Habilita el resumen y preguntas para compartir con los padres al final de cada clase"
+                                       className={`text-xs font-black px-3 py-1 rounded-full transition cursor-pointer flex items-center gap-1 border ${
+                                         selectedStudent.parent_report_enabled
+                                           ? 'bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700 shadow-sm'
+                                           : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
+                                       }`}
+                                     >
+                                       <span>👨‍👩‍👧 Padres: {selectedStudent.parent_report_enabled ? 'ON' : 'OFF'}</span>
+                                     </button>
+
+                                     {selectedStudent.parent_report_enabled && (
+                                       <button
+                                         type="button"
+                                         onClick={() => setIsEditingStudentInfo(true)}
+                                         className={`text-xs font-bold px-3 py-1 rounded-full transition cursor-pointer flex items-center gap-1 border ${
+                                           selectedStudent.parent_whatsapp?.trim()
+                                             ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                                             : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                                         }`}
+                                       >
+                                         <MessageCircle className="w-3.5 h-3.5" />
+                                         <span>
+                                           {selectedStudent.parent_whatsapp?.trim()
+                                             ? selectedStudent.parent_whatsapp
+                                             : '+ Agregar WhatsApp acudiente'}
+                                         </span>
+                                       </button>
+                                     )}
                                  </div>
                                  )}
                                  {Array.isArray(selectedStudent.interests) && selectedStudent.interests.length > 0 && (
@@ -527,6 +658,155 @@ export function TeacherDashboard({ onBack, onEnterAsStudent, staffUser, onSignOu
               </div>
             )}
 
+            {selectedStudent.parent_report_enabled && (() => {
+              const selectableClasses = currentLevelObj?.classes?.length ? currentLevelObj.classes : allStudentClasses;
+              const defaultClsId =
+                parentRecapClassId ||
+                [...visibleCompleted].reverse().find((id) => selectableClasses.some((c) => c.id === id)) ||
+                selectableClasses[0]?.id ||
+                '';
+              const activeRecapCls = selectableClasses.find((c) => c.id === defaultClsId) || selectableClasses[0];
+
+              return (
+                <div className="mb-8 rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm space-y-4">
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div>
+                      <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
+                        <span>👨‍👩‍👧</span> Reportes para Padres
+                      </h2>
+                      <p className="text-sm text-slate-500">
+                        Envía la tarjeta resumen personalizada de cualquier clase con preguntas para repasar en casa.
+                      </p>
+                    </div>
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                      <select
+                        value={defaultClsId}
+                        onChange={(e) => setParentRecapClassId(e.target.value)}
+                        className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 max-w-xs"
+                      >
+                        {selectableClasses.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.title.split('/')[0].trim()}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        disabled={!activeRecapCls}
+                        onClick={() => {
+                          if (activeRecapCls) {
+                            setParentRecapClassId(activeRecapCls.id);
+                            setShowParentRecapModal(true);
+                          }
+                        }}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 px-4 py-2 text-sm font-black text-white shadow-sm cursor-pointer disabled:opacity-40 whitespace-nowrap"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                        Preparar y Enviar
+                      </button>
+                    </div>
+                  </div>
+
+                  {loadingParentRecaps ? (
+                    <p className="text-xs text-slate-400 font-semibold">Cargando historial…</p>
+                  ) : studentParentRecaps.length === 0 ? (
+                    <div className="rounded-xl bg-slate-50 border border-dashed border-slate-200 px-4 py-3 text-xs font-medium text-slate-500">
+                      Aún no has enviado reportes para {selectedStudent.name}. El botón también aparece al final de cada clase.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                      {studentParentRecaps.slice(0, 6).map((recap) => {
+                        const fbVals = Object.values(recap.parent_feedback || {});
+                        const greatCount = fbVals.filter((v) => v === 'great').length;
+                        const reviewCount = fbVals.filter((v) => v === 'review').length;
+                        const recapUrl = `${window.location.origin}/?parentRecap=${recap.id}`;
+                        return (
+                          <div key={recap.id} className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-col gap-1.5">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className="text-sm font-black text-slate-900 truncate">
+                                  {recap.emoji} {recap.class_title}
+                                </p>
+                                <p className="text-[11px] font-semibold text-slate-500">
+                                  {new Date(recap.created_at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}
+                                </p>
+                              </div>
+                              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-bold shrink-0 ${recap.viewed_at ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`}>
+                                {recap.viewed_at ? <><Eye className="w-3 h-3" /> Visto</> : <><Clock className="w-3 h-3" /> Sin abrir</>}
+                              </span>
+                            </div>
+                            {(greatCount > 0 || reviewCount > 0 || recap.parent_comment) && (
+                              <div className="text-[11.5px] text-slate-700 space-y-0.5">
+                                {(greatCount > 0 || reviewCount > 0) && (
+                                  <p className="font-bold">
+                                    {greatCount > 0 && <span className="text-emerald-700 mr-2">✅ {greatCount} bien</span>}
+                                    {reviewCount > 0 && <span className="text-amber-700">🔁 {reviewCount} repasar</span>}
+                                  </p>
+                                )}
+                                {recap.parent_comment && (
+                                  <p className="italic text-slate-600 truncate">“{recap.parent_comment}”</p>
+                                )}
+                              </div>
+                            )}
+                            <div className="flex items-center gap-2 pt-0.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  navigator.clipboard?.writeText(recapUrl).catch(() => {});
+                                  showToast('Enlace de la tarjeta copiado.');
+                                }}
+                                className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                              >
+                                <Copy className="w-3 h-3" /> Copiar link
+                              </button>
+                              <a
+                                href={`${recapUrl}&preview=1`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-slate-900 no-underline"
+                              >
+                                <ExternalLink className="w-3 h-3" /> Ver
+                              </a>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {showParentRecapModal && activeRecapCls && (
+                    <Suspense fallback={null}>
+                      <ParentRecapModal
+                        isOpen={showParentRecapModal}
+                        onClose={() => setShowParentRecapModal(false)}
+                        student={{
+                          id: selectedStudent.id,
+                          name: selectedStudent.name,
+                          type: selectedStudent.type,
+                          parent_name: selectedStudent.parent_name,
+                          parent_whatsapp: selectedStudent.parent_whatsapp,
+                        }}
+                        cls={{
+                          id: activeRecapCls.id,
+                          title: activeRecapCls.title,
+                          levelLabel: currentLevelObj?.title,
+                        }}
+                        onStudentParentUpdated={(updates) => {
+                          const updated = { ...selectedStudent, ...updates };
+                          setSelectedStudent(updated);
+                          setStudents((curr) => curr.map((s) => (s.id === updated.id ? updated : s)));
+                          showToast('Datos del acudiente guardados.');
+                        }}
+                        onRecapCreated={(recap) => {
+                          setStudentParentRecaps((prev) => [recap, ...prev]);
+                        }}
+                      />
+                    </Suspense>
+                  )}
+                </div>
+              );
+            })()}
+
             <div className="mb-6">
                 <h2 className="text-2xl font-bold text-gray-800 mb-4">Otro Material</h2>
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
@@ -697,6 +977,25 @@ export function TeacherDashboard({ onBack, onEnterAsStudent, staffUser, onSignOu
                   </select>
                 </div>
               </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-emerald-50/70 border border-emerald-200 p-4 rounded-xl items-end">
+                <label className="inline-flex items-center gap-2 cursor-pointer select-none pb-2">
+                  <input
+                    type="checkbox"
+                    checked={newStudent.parent_report_enabled}
+                    onChange={(e) => setNewStudent({ ...newStudent, parent_report_enabled: e.target.checked })}
+                    className="w-4 h-4 accent-emerald-600 rounded"
+                  />
+                  <span className="text-sm font-bold text-emerald-950">👨‍👩‍👧 Activar Reporte a Padres</span>
+                </label>
+                <div>
+                  <label className="block text-xs font-bold text-emerald-900 mb-1">Nombre Acudiente (Opcional)</label>
+                  <input type="text" value={newStudent.parent_name} onChange={e => setNewStudent({...newStudent, parent_name: e.target.value})} className="w-full px-3 py-2 border border-emerald-200 rounded-xl bg-white text-sm" placeholder="Ej: Mamá / Carlos" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-emerald-900 mb-1">WhatsApp Acudiente (Opcional)</label>
+                  <input type="tel" value={newStudent.parent_whatsapp} onChange={e => setNewStudent({...newStudent, parent_whatsapp: e.target.value})} className="w-full px-3 py-2 border border-emerald-200 rounded-xl bg-white text-sm" placeholder="Ej: 300 123 4567" />
+                </div>
+              </div>
               <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
                  <div className="w-full">
                     <label className="block text-sm font-medium text-gray-700 mb-1">Avatar</label>
@@ -740,6 +1039,9 @@ export function TeacherDashboard({ onBack, onEnterAsStudent, staffUser, onSignOu
                         <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded w-max">
                           {st.interests.slice(0, 2).map(id => getInterestById(id)?.emoji || '✨').join(' ')} {st.interests.length} gusto{st.interests.length === 1 ? '' : 's'}
                         </span>
+                      )}
+                      {st.parent_report_enabled && (
+                        <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-2 py-1 rounded w-max">👨‍👩‍👧 Padres</span>
                       )}
                     </div>
                   </div>

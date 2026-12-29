@@ -14,9 +14,11 @@ interface HomeworkSlideCardProps {
   isLastSlide?: boolean;
   onComplete?: () => void;
   studentName?: string;
+  parentReportEnabled?: boolean;
+  onOpenParentRecap?: () => void;
 }
 
-export function HomeworkSlideCard({ slide, cls, teacherNote, onComplete, studentName }: HomeworkSlideCardProps) {
+export function HomeworkSlideCard({ slide, cls, teacherNote, onComplete, studentName, parentReportEnabled, onOpenParentRecap }: HomeworkSlideCardProps) {
   const [copied, setCopied] = useState(false);
   const [copiedClipboard, setCopiedClipboard] = useState(false);
   const [homeworkMode, setHomeworkMode] = useState<'standard' | 'interest-video'>('standard');
@@ -242,7 +244,18 @@ export function HomeworkSlideCard({ slide, cls, teacherNote, onComplete, student
             : teacherNote || '💡 Motiva al estudiante a enviar sus 3 frases y jugar su misión interactiva.'}
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0 flex-wrap justify-end">
+          {parentReportEnabled && onOpenParentRecap && (
+            <button
+              type="button"
+              onClick={onOpenParentRecap}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-600 hover:from-indigo-400 hover:to-fuchsia-500 px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-black text-white shadow-xl shadow-indigo-500/35 hover:scale-105 active:scale-95 transition-all border border-indigo-300/60 cursor-pointer"
+              title="Compartir resumen y preguntas con los padres"
+            >
+              <span>👨‍👩‍👧</span>
+              <span>Reporte Padres</span>
+            </button>
+          )}
           {onComplete && (
             <button
               type="button"

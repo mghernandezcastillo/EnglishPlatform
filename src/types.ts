@@ -407,9 +407,59 @@ export interface DbStudent {
   approved_levels?: string[];
   interests?: string[];
   watched_interest_videos?: string[];
+  parent_report_enabled?: boolean;
+  parent_name?: string;
+  parent_whatsapp?: string;
   group_id?: string;
   teacher_id?: string;
   created_at?: string;
+}
+
+export type ParentRecapAccent = 'indigo' | 'emerald' | 'amber' | 'rose' | 'cyan' | 'violet';
+
+export interface ParentRecapPhrase {
+  en: string;
+  es: string;
+}
+
+export interface ParentRecapQuestion {
+  id: string;
+  askEs: string;
+  promptEn?: string;
+  expectedEn: string;
+  expectedEs: string;
+}
+
+export interface ParentRecapTemplate {
+  classId: string;
+  emoji: string;
+  accent: ParentRecapAccent;
+  topicTitleEs: string;
+  whatWeSaw: string[];
+  keyPhrases: ParentRecapPhrase[];
+  questions: ParentRecapQuestion[];
+}
+
+export type ParentQuestionFeedbackValue = 'great' | 'review';
+
+export interface ParentClassRecapRecord {
+  id: string;
+  student_id: string;
+  student_name: string;
+  class_id: string;
+  class_title: string;
+  level_label: string;
+  emoji: string;
+  accent_theme: ParentRecapAccent;
+  what_we_saw: string[];
+  key_phrases: ParentRecapPhrase[];
+  parent_questions: ParentRecapQuestion[];
+  tutor_badges: string[];
+  tutor_note: string;
+  parent_feedback: Record<string, ParentQuestionFeedbackValue>;
+  parent_comment: string;
+  viewed_at?: string | null;
+  created_at: string;
 }
 
 export interface DbGroup {
