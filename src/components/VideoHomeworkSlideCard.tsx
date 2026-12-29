@@ -34,7 +34,7 @@ export function VideoHomeworkSlideCard({ slide, cls, teacherNote, isLastSlide, o
       `*1. Watch:* ${data.watchInstruction}\n` +
       `*2. Write:* ${data.writeInstruction}\n\n` +
       `*Video link:* ${data.videoUrl}\n\n` +
-      `*My Answers:*\n1. ${answer1 || '...'}\n2. ${answer2 || '...'}\n\n🚀`;
+      `*My Answers:*\n1. ${answer1 || '...'}\n2. ${answer2 || '...'}\n\n📸 *Nota:* Toma una foto de la tarea en tu cuaderno y compártela por WhatsApp. ¡Mucho éxito! 🚀`;
   } else if (activeStudent) {
     msg = `${greeting}${msg}`;
   }
@@ -209,6 +209,13 @@ export function VideoHomeworkSlideCard({ slide, cls, teacherNote, isLastSlide, o
                   className="w-full bg-transparent text-sm sm:text-base lg:text-lg font-bold text-white placeholder-white/40 outline-none"
                 />
               </div>
+            </div>
+
+            <div className="rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3 py-1.5 text-xs sm:text-sm font-bold text-emerald-100 flex items-center gap-2 shrink-0">
+              <span className="shrink-0 text-base">📸</span>
+              <span>
+                <strong className="text-emerald-300">Nota:</strong> Toma una foto de la tarea en tu cuaderno y compártela por <strong className="text-emerald-300">WhatsApp</strong>.
+              </span>
             </div>
 
             {/* WhatsApp Share Button, Copy Button & Doodle prompt */}

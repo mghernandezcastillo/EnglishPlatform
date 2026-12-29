@@ -320,7 +320,7 @@ export function buildWhatsAppHomeworkMessage(
     message += `👉 ${origin}/${linkParam}\n`;
   }
 
-  message += `\n📸 _Toma una foto a tus 3 frases y envíala por aquí._ ¡Muchos éxitos! 🌟`;
+  message += `\n📸 *Nota:* Toma una foto de la tarea en tu cuaderno y compártela por WhatsApp. ¡Muchos éxitos! 🌟`;
 
   return message;
 }

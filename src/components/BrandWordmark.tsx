@@ -33,16 +33,14 @@ export function BrandWordmark({
         transition={{ duration: 0.6, ease: 'easeOut' }}
         className="relative inline-flex max-w-full flex-col"
       >
-        <motion.div
+        <div
           aria-hidden="true"
-          className={`absolute inset-x-[8%] top-[56%] h-[34%] rounded-full blur-2xl ${
-            light ? 'bg-cyan-300/45' : 'bg-indigo-500/30'
-          }`}
-          animate={{
-            opacity: [0.3, 0.75, 0.3],
-            scale: [0.96, 1.03, 0.96],
+          className="pointer-events-none absolute inset-x-[4%] top-[44%] h-[58%] rounded-full"
+          style={{
+            background: light
+              ? 'radial-gradient(ellipse at center, rgba(103,232,249,0.35) 0%, rgba(103,232,249,0.12) 45%, transparent 72%)'
+              : 'radial-gradient(ellipse at center, rgba(99,102,241,0.25) 0%, rgba(99,102,241,0.08) 45%, transparent 72%)',
           }}
-          transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
         />
 
         <div className="relative">
@@ -85,7 +83,7 @@ export function BrandWordmark({
           </h1>
         </div>
 
-        <motion.div
+        <div
           aria-hidden="true"
           className={`mt-2 h-1 rounded-full ${
             compact ? 'w-28 sm:w-36' : 'w-40 sm:w-56 md:w-72'
@@ -94,9 +92,6 @@ export function BrandWordmark({
               ? 'bg-gradient-to-r from-sky-400 via-cyan-300 to-blue-500'
               : 'bg-gradient-to-r from-cyan-400 via-blue-600 to-indigo-600'
           }`}
-          animate={{ backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'] }}
-          transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
-          style={{ backgroundSize: '200% 200%' }}
         />
 
         {subtitle ? (

@@ -116,7 +116,7 @@ export const TeacherMissionFlashWidget: React.FC<TeacherMissionFlashWidgetProps>
 
       {missionStatus === 'pending' && (
         <>
-          <Clock className="w-4 h-4 text-amber-300 shrink-0 animate-pulse" />
+          <Clock className="w-4 h-4 text-amber-300 shrink-0" />
           <span>
             Tarea anterior de <strong className="text-amber-200">{studentName}</strong> pendiente
           </span>

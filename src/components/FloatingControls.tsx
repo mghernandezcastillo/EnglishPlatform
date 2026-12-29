@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { Maximize, Minimize, PenTool, X, Dices, HelpCircle } from 'lucide-react';
-import { VerbsGame } from './VerbsGame';
-import { WhNexusDrawer } from './wh-nexus/WhNexusDrawer';
-import { TeacherMasterNotes } from './TeacherMasterNotes';
+
+const VerbsGame = lazy(() => import('./VerbsGame').then(m => ({ default: m.VerbsGame })));
+const WhNexusDrawer = lazy(() => import('./wh-nexus/WhNexusDrawer').then(m => ({ default: m.WhNexusDrawer })));
+const TeacherMasterNotes = lazy(() => import('./TeacherMasterNotes').then(m => ({ default: m.TeacherMasterNotes })));
 
 interface FloatingControlsProps {
   studentId?: string | null;
@@ -102,28 +103,34 @@ export function FloatingControls({ studentId, studentName }: FloatingControlsPro
           className="relative w-12 h-12 bg-gradient-to-tr from-cyan-500 via-indigo-500 to-fuchsia-500 rounded-full shadow-lg flex items-center justify-center text-white hover:scale-105 active:scale-95 transition-all shadow-indigo-500/30 group"
           title="WH Nexus (Oráculo de Preguntas A1-B2)"
         >
-          <span className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-cyan-400 to-fuchsia-500 opacity-60 blur-xs group-hover:opacity-100 transition duration-300 animate-pulse" />
+          <span className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-cyan-400 to-fuchsia-500 opacity-60 blur-xs group-hover:opacity-100 transition duration-300" />
           <span className="relative flex items-center justify-center w-full h-full">
             {isWhNexusOpen ? <X className="w-5 h-5" /> : <HelpCircle className="w-5 h-5" />}
           </span>
         </button>
       </div>
 
-      <VerbsGame isOpen={isVerbsOpen} onClose={() => setIsVerbsOpen(false)} />
-      
-      <WhNexusDrawer
-        isOpen={isWhNexusOpen}
-        onClose={() => setIsWhNexusOpen(false)}
-        studentId={studentId}
-        studentName={studentName}
-      />
+      <Suspense fallback={null}>
+        {isVerbsOpen && <VerbsGame isOpen={isVerbsOpen} onClose={() => setIsVerbsOpen(false)} />}
 
-      <TeacherMasterNotes
-        isOpen={isScratchpadOpen}
-        onClose={() => setIsScratchpadOpen(false)}
-        studentId={studentId}
-        studentName={studentName}
-      />
+        {isWhNexusOpen && (
+          <WhNexusDrawer
+            isOpen={isWhNexusOpen}
+            onClose={() => setIsWhNexusOpen(false)}
+            studentId={studentId}
+            studentName={studentName}
+          />
+        )}
+
+        {isScratchpadOpen && (
+          <TeacherMasterNotes
+            isOpen={isScratchpadOpen}
+            onClose={() => setIsScratchpadOpen(false)}
+            studentId={studentId}
+            studentName={studentName}
+          />
+        )}
+      </Suspense>
     </>
   );
 }

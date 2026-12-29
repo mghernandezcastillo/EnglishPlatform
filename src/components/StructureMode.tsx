@@ -758,6 +758,8 @@ export function StructureMode({ onClose, studentId, studentName }: StructureMode
       '',
       homeworkLines,
       '',
+      '📸 *Nota:* Toma una foto de la tarea en tu cuaderno y compártela por WhatsApp.',
+      '',
       'Maven English - Modo Estructuras'
     ].join('\n');
 
@@ -785,6 +787,8 @@ export function StructureMode({ onClose, studentId, studentName }: StructureMode
       `Homework - ${activeLesson.title}`,
       '',
       homeworkLines,
+      '',
+      '📸 *Nota:* Toma una foto de la tarea en tu cuaderno y compártela por WhatsApp.',
       '',
       'Maven English - Modo Estructuras'
     ].join('\n');
@@ -1085,23 +1089,31 @@ export function StructureMode({ onClose, studentId, studentName }: StructureMode
                       </div>
                     )}
                     {slide.type === 'homework' && (
-                      <div className="flex flex-col sm:flex-row items-center gap-3 w-full">
-                        <button
-                          type="button"
-                          onClick={copyHomeworkToClipboard}
-                          className="flex flex-1 min-h-16 w-full items-center justify-center gap-3 rounded-3xl bg-slate-800 border-2 border-slate-600 px-6 py-4 text-[clamp(1.15rem,2.5vw,1.75rem)] font-black text-white shadow-2xl transition hover:scale-[1.02] hover:bg-slate-700 cursor-pointer"
-                        >
-                          <Copy className="h-7 w-7 shrink-0 text-cyan-300" />
-                          {copiedHomework ? '¡Copiado al portapapeles! ✅' : 'Copiar al portapapeles'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={shareHomeworkToWhatsApp}
-                          className="flex flex-1 min-h-16 w-full items-center justify-center gap-3 rounded-3xl bg-emerald-400 px-6 py-4 text-[clamp(1.15rem,2.5vw,1.75rem)] font-black text-slate-950 shadow-2xl transition hover:scale-[1.02] hover:bg-emerald-300 cursor-pointer"
-                        >
-                          <MessageCircle className="h-7 w-7 shrink-0" />
-                          Compartir por WhatsApp
-                        </button>
+                      <div className="flex flex-col gap-3 w-full">
+                        <div className="rounded-2xl border-2 border-emerald-400/50 bg-emerald-500/20 px-4 py-3 text-base sm:text-lg font-bold text-emerald-100 flex items-center gap-2.5">
+                          <span className="shrink-0 text-xl">📸</span>
+                          <span>
+                            <strong className="text-emerald-300">Nota:</strong> Toma una foto de la tarea en tu cuaderno y compártela por <strong className="text-emerald-300">WhatsApp</strong>.
+                          </span>
+                        </div>
+                        <div className="flex flex-col sm:flex-row items-center gap-3 w-full">
+                          <button
+                            type="button"
+                            onClick={copyHomeworkToClipboard}
+                            className="flex flex-1 min-h-16 w-full items-center justify-center gap-3 rounded-3xl bg-slate-800 border-2 border-slate-600 px-6 py-4 text-[clamp(1.15rem,2.5vw,1.75rem)] font-black text-white shadow-2xl transition hover:scale-[1.02] hover:bg-slate-700 cursor-pointer"
+                          >
+                            <Copy className="h-7 w-7 shrink-0 text-cyan-300" />
+                            {copiedHomework ? '¡Copiado al portapapeles! ✅' : 'Copiar al portapapeles'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={shareHomeworkToWhatsApp}
+                            className="flex flex-1 min-h-16 w-full items-center justify-center gap-3 rounded-3xl bg-emerald-400 px-6 py-4 text-[clamp(1.15rem,2.5vw,1.75rem)] font-black text-slate-950 shadow-2xl transition hover:scale-[1.02] hover:bg-emerald-300 cursor-pointer"
+                          >
+                            <MessageCircle className="h-7 w-7 shrink-0" />
+                            Compartir por WhatsApp
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>

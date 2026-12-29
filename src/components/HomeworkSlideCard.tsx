@@ -186,10 +186,10 @@ export function HomeworkSlideCard({ slide, cls, teacherNote, onComplete, student
               </div>
             </div>
 
-            <div className="mt-2 pt-2 border-t border-white/15 flex items-center justify-between text-xs text-indigo-200 shrink-0">
-              <span>📸 Toma una foto a tu cuaderno</span>
-              <span className="text-emerald-400 font-black flex items-center gap-1">
-                <span>✓ Envía por WhatsApp</span>
+            <div className="mt-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3 py-2 text-xs sm:text-sm font-bold text-emerald-100 flex items-center gap-2 shrink-0">
+              <span className="shrink-0 text-base">📸</span>
+              <span>
+                <strong className="text-emerald-300">Nota:</strong> Toma una foto de la tarea en tu cuaderno y compártela por <strong className="text-emerald-300">WhatsApp</strong>.
               </span>
             </div>
           </div>

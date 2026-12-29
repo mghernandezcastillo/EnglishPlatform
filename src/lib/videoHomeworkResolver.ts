@@ -38,7 +38,7 @@ export function resolveVideoHomeworkData(slide: ClassSlide, cls?: CurriculumClas
     `*1. Watch:* ${watchInstruction}\n` +
     `*2. Write:* ${writeInstruction}\n\n` +
     `*Video link:* ${videoUrl}\n\n` +
-    `*My Answers:*\n1. \n2. \n\nGood luck! 🚀`;
+    `*My Answers:*\n1. \n2. \n\n📸 *Nota:* Toma una foto de la tarea en tu cuaderno y compártela por WhatsApp. ¡Mucho éxito! 🚀`;
 
   return {
     videoUrl,

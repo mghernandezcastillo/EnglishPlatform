@@ -10,27 +10,27 @@ import { motion, AnimatePresence } from 'motion/react';
 import { CheckCircle, Check, Play, ArrowRight, Target, BookOpen, Users, MessageSquare, HelpCircle, Sparkles, Eye, EyeOff, Zap, Volume2, RotateCcw, Layers3, Lightbulb, BookmarkPlus, CheckCircle2, ChevronRight, ChevronLeft, VolumeX, X, Maximize2, Star, LayoutGrid, Flame, Award, Copy } from 'lucide-react';
 import { CurriculumClass, ClassSection, ClassSlide } from '../types';
 import { vocabService } from '../lib/vocabService';
-import { SpinningWheel } from './SpinningWheel';
-import { MatchingGame } from './MatchingGame';
-import { MysteryPuzzleGame } from './MysteryPuzzleGame';
-import { EmojiMadnessGame } from './EmojiMadnessGame';
-import { SpeakingBossBattleGame } from './SpeakingBossBattleGame';
-import { InlineAiSpeakingAssistant } from './InlineAiSpeakingAssistant';
-import { StructureDragExercise } from './StructureDragExercise';
-import { RolePlayCard } from './RolePlayCard';
-import { AlphabetPronunciationGame } from './AlphabetPronunciationGame';
-import { AccuracyContrastCard } from './AccuracyContrastCard';
-import { VocabularyFlipCards } from './VocabularyFlipCards';
-import { HomeworkSlideCard } from './HomeworkSlideCard';
-import { VideoHomeworkSlideCard } from './VideoHomeworkSlideCard';
 import { SlideSelectionTranslator } from './SlideSelectionTranslator';
-import { StoryDecoderVocabTool } from './StoryDecoderVocabTool';
 import { fireClassCompletionConfetti } from '../lib/celebration';
 import { safeEncodeURIComponent } from '../lib/safeUrl';
 import confetti from 'canvas-confetti';
 import { getTeenSpeakerInfo } from './TeenAvatar';
 import { chunkSentenceIntoBlocks } from '../lib/sentenceChunker';
 
+const SpinningWheel = lazy(() => import('./SpinningWheel').then(m => ({ default: m.SpinningWheel })));
+const MatchingGame = lazy(() => import('./MatchingGame').then(m => ({ default: m.MatchingGame })));
+const MysteryPuzzleGame = lazy(() => import('./MysteryPuzzleGame').then(m => ({ default: m.MysteryPuzzleGame })));
+const EmojiMadnessGame = lazy(() => import('./EmojiMadnessGame').then(m => ({ default: m.EmojiMadnessGame })));
+const SpeakingBossBattleGame = lazy(() => import('./SpeakingBossBattleGame').then(m => ({ default: m.SpeakingBossBattleGame })));
+const InlineAiSpeakingAssistant = lazy(() => import('./InlineAiSpeakingAssistant').then(m => ({ default: m.InlineAiSpeakingAssistant })));
+const StructureDragExercise = lazy(() => import('./StructureDragExercise').then(m => ({ default: m.StructureDragExercise })));
+const RolePlayCard = lazy(() => import('./RolePlayCard').then(m => ({ default: m.RolePlayCard })));
+const AlphabetPronunciationGame = lazy(() => import('./AlphabetPronunciationGame').then(m => ({ default: m.AlphabetPronunciationGame })));
+const AccuracyContrastCard = lazy(() => import('./AccuracyContrastCard').then(m => ({ default: m.AccuracyContrastCard })));
+const VocabularyFlipCards = lazy(() => import('./VocabularyFlipCards').then(m => ({ default: m.VocabularyFlipCards })));
+const HomeworkSlideCard = lazy(() => import('./HomeworkSlideCard').then(m => ({ default: m.HomeworkSlideCard })));
+const VideoHomeworkSlideCard = lazy(() => import('./VideoHomeworkSlideCard').then(m => ({ default: m.VideoHomeworkSlideCard })));
+const StoryDecoderVocabTool = lazy(() => import('./StoryDecoderVocabTool').then(m => ({ default: m.StoryDecoderVocabTool })));
 const VerbArenaGame = lazy(() => import('./VerbArenaGame').then(m => ({ default: m.VerbArenaGame })));
 
 const COMPACT_W = 1280;
@@ -1354,33 +1354,54 @@ export function SlideRenderer({
       `}
     >
       {/* Universal Ambient Studio Glow Orbs with Rich Luminosity */}
-      <div className="pointer-events-none absolute -top-20 -left-20 w-[420px] h-[420px] bg-cyan-400/22 rounded-full blur-[100px]" aria-hidden="true" />
-      <div className="pointer-events-none absolute -bottom-20 -right-20 w-[420px] h-[420px] bg-fuchsia-400/20 rounded-full blur-[100px]" aria-hidden="true" />
-      <div className="pointer-events-none absolute top-1/3 right-1/4 w-[350px] h-[350px] bg-indigo-400/18 rounded-full blur-[90px]" aria-hidden="true" />
+      <div
+        className="pointer-events-none absolute -top-40 -left-40 w-[640px] h-[640px] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(34,211,238,0.22) 0%, transparent 70%)' }}
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-40 -right-40 w-[640px] h-[640px] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(232,121,249,0.20) 0%, transparent 70%)' }}
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute top-[20%] right-[12%] w-[540px] h-[540px] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(129,140,248,0.18) 0%, transparent 70%)' }}
+        aria-hidden="true"
+      />
 
       {/* Opening glow blobs */}
       {isOpeningSlide && (
         <>
-          <motion.div aria-hidden="true"
-            className="pointer-events-none absolute left-[8%] right-[8%] top-[-12%] h-40 rounded-full bg-white/10 blur-3xl"
-            animate={{ x: [0, 36, 0], opacity: [0.25, 0.45, 0.25] }}
-            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-[4%] right-[4%] top-[-22%] h-64 rounded-full"
+            style={{ background: 'radial-gradient(ellipse at center, rgba(255,255,255,0.10) 0%, transparent 70%)' }}
           />
-          <motion.div aria-hidden="true"
-            className="pointer-events-none absolute bottom-[-8%] right-[2%] h-44 w-44 rounded-full bg-cyan-300/15 blur-3xl"
-            animate={{ y: [0, -18, 0], x: [0, -24, 0], opacity: [0.2, 0.35, 0.2] }}
-            transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-[-16%] right-[-4%] h-72 w-72 rounded-full"
+            style={{ background: 'radial-gradient(circle, rgba(103,232,249,0.15) 0%, transparent 70%)' }}
           />
         </>
       )}
 
+      <Suspense fallback={null}>
       {/* ── Beta slide types: HIGHEST PRIORITY — renders before any other detection ── */}
       {isBetaSlide ? (
         <div className="relative flex-1 flex flex-col z-10 min-h-0 overflow-hidden">
           {(slide.type === 'objectives-animated' || /today.*mission|nuestra misi[oó]n|learning goals/i.test(slide.title || '')) ? (
             <div className="relative flex-1 flex flex-col justify-between p-5 sm:p-7 lg:p-8 z-10 min-h-0 overflow-hidden">
-              <div className="pointer-events-none absolute -top-16 left-1/4 w-[450px] h-[260px] bg-cyan-400/20 blur-3xl" aria-hidden="true" />
-              <div className="pointer-events-none absolute -bottom-10 -right-10 w-[380px] h-[260px] bg-indigo-500/20 blur-3xl" aria-hidden="true" />
+              <div
+                className="pointer-events-none absolute -top-28 left-[18%] w-[620px] h-[400px]"
+                style={{ background: 'radial-gradient(ellipse at center, rgba(34,211,238,0.20) 0%, transparent 70%)' }}
+                aria-hidden="true"
+              />
+              <div
+                className="pointer-events-none absolute -bottom-24 -right-24 w-[540px] h-[400px]"
+                style={{ background: 'radial-gradient(ellipse at center, rgba(99,102,241,0.20) 0%, transparent 70%)' }}
+                aria-hidden="true"
+              />
               
               {/* Header */}
               <div className="shrink-0 mb-2 sm:mb-3">
@@ -1468,8 +1489,8 @@ export function SlideRenderer({
                     
                     {/* Ambient Cyber Glow inside the Card */}
                     <div
-                      className="pointer-events-none absolute -top-24 left-1/4 w-[600px] h-[350px] blur-3xl opacity-35 transition-all duration-700"
-                      style={{ background: activeTheme.neonColor }}
+                      className="pointer-events-none absolute -top-36 left-[18%] w-[780px] h-[500px] opacity-35 transition-opacity duration-700"
+                      style={{ background: `radial-gradient(ellipse at center, ${activeTheme.neonColor} 0%, transparent 70%)` }}
                       aria-hidden="true"
                     />
 
@@ -1567,6 +1588,7 @@ export function SlideRenderer({
                               />
                               <div className="relative w-11 h-11 sm:w-13 sm:h-13 rounded-2xl overflow-hidden bg-slate-900 border-2 border-white/40 shadow-lg flex items-center justify-center p-0.5">
                                 <img
+                                  decoding="async"
                                   src={activeAvatar}
                                   alt={activeStruct?.label || 'Avatar'}
                                   onError={(e) => {
@@ -1688,10 +1710,16 @@ export function SlideRenderer({
                         </div>
 
                         {/* English Sentence & Spanish Translation (Expanded Full-Width Cinema Card) */}
-                        <div className="flex-1 flex flex-col justify-between rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#0e1338]/95 via-[#13103c]/90 to-[#0b0f2e]/95 border-2 border-cyan-400/40 p-4 sm:p-5 lg:p-6 backdrop-blur-md shadow-[0_0_35px_rgba(6,182,212,0.25)] min-h-0 relative overflow-hidden">
+                        <div className="flex-1 flex flex-col justify-between rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#0e1338]/95 via-[#13103c]/90 to-[#0b0f2e]/95 border-2 border-cyan-400/40 p-4 sm:p-5 lg:p-6 shadow-[0_0_35px_rgba(6,182,212,0.25)] min-h-0 relative overflow-hidden">
                           {/* Ambient Glow */}
-                          <div className="absolute -top-12 -right-12 w-64 h-64 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />
-                          <div className="absolute -bottom-12 -left-12 w-64 h-64 bg-purple-500/15 rounded-full blur-3xl pointer-events-none" />
+                          <div
+                            className="absolute -top-24 -right-24 w-96 h-96 rounded-full pointer-events-none"
+                            style={{ background: 'radial-gradient(circle, rgba(6,182,212,0.15) 0%, transparent 70%)' }}
+                          />
+                          <div
+                            className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full pointer-events-none"
+                            style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.15) 0%, transparent 70%)' }}
+                          />
 
                           <div className="relative z-10 flex items-center justify-between gap-2 mb-1 flex-wrap">
                             <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-cyan-300 flex items-center gap-2">
@@ -1806,6 +1834,7 @@ export function SlideRenderer({
                                   style={{ background: theme.neonColor }}
                                 />
                                 <img
+                                  decoding="async"
                                   src={avatar}
                                   alt={st.label}
                                   onError={(e) => {
@@ -1948,8 +1977,16 @@ export function SlideRenderer({
               return (
                 <div className="relative flex-1 flex flex-col justify-between p-3 sm:p-5 lg:p-6 z-10 min-h-0 overflow-hidden bg-gradient-to-br from-[#0a1b3f] via-[#0d2757] to-[#1d164d]">
                   {/* High Brightness Ambient Glow */}
-                  <div className="pointer-events-none absolute -top-16 left-1/4 w-[600px] h-[350px] bg-gradient-to-b from-cyan-300/30 via-sky-400/20 to-transparent blur-3xl" aria-hidden="true" />
-                  <div className="pointer-events-none absolute -bottom-10 right-10 w-[500px] h-[300px] bg-indigo-400/25 blur-3xl" aria-hidden="true" />
+                  <div
+                    className="pointer-events-none absolute -top-28 left-[18%] w-[780px] h-[490px]"
+                    style={{ background: 'radial-gradient(ellipse at center, rgba(103,232,249,0.28) 0%, rgba(56,189,248,0.14) 40%, transparent 72%)' }}
+                    aria-hidden="true"
+                  />
+                  <div
+                    className="pointer-events-none absolute -bottom-24 right-0 w-[680px] h-[440px]"
+                    style={{ background: 'radial-gradient(ellipse at center, rgba(129,140,248,0.25) 0%, transparent 72%)' }}
+                    aria-hidden="true"
+                  />
 
                   {/* Header */}
                   <div className="shrink-0 mb-2 sm:mb-3 flex items-center justify-between gap-3">
@@ -2047,7 +2084,7 @@ export function SlideRenderer({
                           animate={{ opacity: 1, scale: 1, y: 0 }}
                           exit={{ opacity: 0, scale: 0.97, y: -10 }}
                           transition={{ duration: 0.2, ease: 'easeOut' }}
-                          className="flex-1 flex flex-col justify-between rounded-2xl sm:rounded-3xl border-2 border-cyan-300/80 bg-slate-950/85 p-4 sm:p-5 lg:p-6 shadow-[0_0_50px_rgba(6,182,212,0.35)] backdrop-blur-2xl min-h-0"
+                          className="flex-1 flex flex-col justify-between rounded-2xl sm:rounded-3xl border-2 border-cyan-300/80 bg-slate-950/85 p-4 sm:p-5 lg:p-6 shadow-[0_0_50px_rgba(6,182,212,0.35)] min-h-0"
                         >
                           {/* Top Status & Speaker & Audio Bar */}
                           <div className="flex items-center justify-between gap-3 pb-2 border-b border-white/10 shrink-0">
@@ -2156,8 +2193,16 @@ export function SlideRenderer({
           ) : (slide.type === 'listening-audio-teacher' || Boolean(slide.listeningData) || /listening.*audio|audio.*listening|listening:/i.test(slide.title || '')) && slide.listeningData ? (
             <div className="relative flex-1 flex flex-col justify-between p-3 sm:p-5 lg:p-6 z-10 min-h-0 overflow-hidden bg-gradient-to-br from-[#0c1330] via-[#140e36] to-[#250d3a]">
               {/* High Brightness Ambient Glow */}
-              <div className="pointer-events-none absolute -top-16 left-1/3 w-[600px] h-[350px] bg-gradient-to-b from-violet-400/25 via-indigo-500/15 to-transparent blur-3xl" aria-hidden="true" />
-              <div className="pointer-events-none absolute -bottom-10 right-10 w-[500px] h-[300px] bg-pink-500/20 blur-3xl" aria-hidden="true" />
+              <div
+                className="pointer-events-none absolute -top-28 left-[24%] w-[780px] h-[490px]"
+                style={{ background: 'radial-gradient(ellipse at center, rgba(167,139,250,0.24) 0%, rgba(99,102,241,0.12) 42%, transparent 72%)' }}
+                aria-hidden="true"
+              />
+              <div
+                className="pointer-events-none absolute -bottom-24 right-0 w-[680px] h-[440px]"
+                style={{ background: 'radial-gradient(ellipse at center, rgba(236,72,153,0.20) 0%, transparent 72%)' }}
+                aria-hidden="true"
+              />
               
               {/* Header */}
               <div className="shrink-0 mb-2 sm:mb-3 flex items-center justify-between gap-3">
@@ -2181,7 +2226,7 @@ export function SlideRenderer({
                     {/* Left Column: Audio & Transcript */}
                     <div className="w-[45%] lg:w-[42%] h-full flex flex-col justify-between gap-2.5 sm:gap-3 min-h-0">
                       {/* Audio Player Card */}
-                      <div className="rounded-2xl sm:rounded-3xl border-2 border-indigo-400/50 bg-slate-950/85 p-3.5 sm:p-5 shadow-2xl backdrop-blur-xl flex flex-col justify-between shrink-0">
+                      <div className="rounded-2xl sm:rounded-3xl border-2 border-indigo-400/50 bg-slate-950/85 p-3.5 sm:p-5 shadow-2xl flex flex-col justify-between shrink-0">
                         <div className="flex items-center justify-between mb-2 sm:mb-2.5">
                           <span className="text-xs sm:text-sm font-black uppercase tracking-[0.15em] text-indigo-300">
                             🎧 Audio de la Clase
@@ -2276,7 +2321,7 @@ export function SlideRenderer({
                       </div>
 
                       {/* Transcription Box */}
-                      <div className="rounded-2xl sm:rounded-3xl border-2 border-violet-400/40 bg-slate-950/85 p-3.5 sm:p-4 flex-1 flex flex-col justify-between shadow-2xl backdrop-blur-xl min-h-0">
+                      <div className="rounded-2xl sm:rounded-3xl border-2 border-violet-400/40 bg-slate-950/85 p-3.5 sm:p-4 flex-1 flex flex-col justify-between shadow-2xl min-h-0">
                         <button
                           onClick={() => setShowListeningTranscript(!showListeningTranscript)}
                           className="flex items-center justify-center gap-2 w-full py-2 sm:py-2.5 px-3 rounded-xl bg-violet-600/30 hover:bg-violet-600/50 text-violet-100 text-xs sm:text-sm font-black border border-violet-500/40 transition-all hover:scale-[1.01] active:scale-98 cursor-pointer shadow-md"
@@ -2319,7 +2364,7 @@ export function SlideRenderer({
                     {/* Right Column: Comprehension Question & Options */}
                     <div className="w-[55%] lg:w-[58%] h-full flex flex-col justify-between min-h-0">
                       {slide.listeningData.question ? (
-                        <div className="rounded-2xl sm:rounded-3xl border-2 border-pink-400/50 bg-slate-950/85 p-4 sm:p-6 shadow-2xl backdrop-blur-xl flex flex-col justify-between h-full min-h-0">
+                        <div className="rounded-2xl sm:rounded-3xl border-2 border-pink-400/50 bg-slate-950/85 p-4 sm:p-6 shadow-2xl flex flex-col justify-between h-full min-h-0">
                           <div className="shrink-0">
                             <span className="text-xs sm:text-sm font-black uppercase tracking-[0.15em] text-pink-300">
                               🎯 Pregunta de Comprensión
@@ -2416,8 +2461,16 @@ export function SlideRenderer({
               return (
                 <div className="relative flex-1 flex flex-col justify-between p-3 sm:p-4 lg:p-5 z-10 min-h-0 overflow-hidden bg-gradient-to-br from-[#06141c] via-[#091f26] to-[#041015]">
                   {/* Ambient Emerald & Cyan Aura */}
-                  <div className="pointer-events-none absolute -top-16 left-1/4 w-[600px] h-[350px] bg-gradient-to-b from-emerald-400/25 via-teal-500/15 to-transparent blur-3xl" aria-hidden="true" />
-                  <div className="pointer-events-none absolute -bottom-10 right-10 w-[500px] h-[300px] bg-cyan-400/20 blur-3xl" aria-hidden="true" />
+                  <div
+                    className="pointer-events-none absolute -top-28 left-[18%] w-[780px] h-[490px]"
+                    style={{ background: 'radial-gradient(ellipse at center, rgba(52,211,153,0.24) 0%, rgba(20,184,166,0.12) 42%, transparent 72%)' }}
+                    aria-hidden="true"
+                  />
+                  <div
+                    className="pointer-events-none absolute -bottom-24 right-0 w-[680px] h-[440px]"
+                    style={{ background: 'radial-gradient(ellipse at center, rgba(34,211,238,0.20) 0%, transparent 72%)' }}
+                    aria-hidden="true"
+                  />
 
                   {/* Header */}
                   <div className="shrink-0 mb-1 flex items-center justify-between gap-3">
@@ -2441,7 +2494,7 @@ export function SlideRenderer({
                   <div className="flex-1 flex flex-col justify-between w-full min-h-0 py-0.5 gap-1.5 sm:gap-2">
                     
                     {/* Spanish Prompt Card */}
-                    <div className="rounded-xl sm:rounded-2xl bg-slate-950/85 border-2 border-emerald-400/60 p-2 sm:p-2.5 shadow-[0_0_35px_rgba(16,185,129,0.2)] text-center backdrop-blur-xl shrink-0">
+                    <div className="rounded-xl sm:rounded-2xl bg-slate-950/85 border-2 border-emerald-400/60 p-2 sm:p-2.5 shadow-[0_0_35px_rgba(16,185,129,0.2)] text-center shrink-0">
                       <div className="text-[10px] sm:text-xs font-black uppercase tracking-[0.15em] text-emerald-400 mb-0.5">
                         🇪🇸 Frase en Español a Traducir
                       </div>
@@ -2651,8 +2704,16 @@ export function SlideRenderer({
           ) : (slide.type === 'writing-guided' || Boolean(slide.writingData) || Boolean((slide as any).writingPrompts) || /writing studio|producci[oó]n escrita|guided writing/i.test(slide.title || '')) ? (
             <div className="relative flex-1 flex flex-col justify-between p-3.5 sm:p-4.5 lg:p-5 z-10 min-h-0 overflow-hidden bg-gradient-to-br from-[#070b18] via-[#0d132b] to-[#060814]">
               {/* Animated Futuristic Ambient Rings & Orbs */}
-              <div className="pointer-events-none absolute -top-20 -left-20 w-[550px] h-[550px] rounded-full border border-violet-500/20 bg-gradient-to-br from-violet-600/15 to-transparent blur-3xl" aria-hidden="true" />
-              <div className="pointer-events-none absolute -bottom-20 -right-20 w-[550px] h-[550px] rounded-full border border-cyan-500/20 bg-gradient-to-tl from-cyan-600/15 to-transparent blur-3xl" aria-hidden="true" />
+              <div
+                className="pointer-events-none absolute -top-36 -left-36 w-[760px] h-[760px] rounded-full border border-violet-500/20"
+                style={{ background: 'radial-gradient(circle, rgba(124,58,237,0.16) 0%, transparent 70%)' }}
+                aria-hidden="true"
+              />
+              <div
+                className="pointer-events-none absolute -bottom-36 -right-36 w-[760px] h-[760px] rounded-full border border-cyan-500/20"
+                style={{ background: 'radial-gradient(circle, rgba(8,145,178,0.16) 0%, transparent 70%)' }}
+                aria-hidden="true"
+              />
 
               {/* Header */}
               <div className="shrink-0 mb-1.5 sm:mb-2 flex items-center justify-between">
@@ -2767,7 +2828,7 @@ export function SlideRenderer({
                           value={currentText}
                           onChange={e => setWritingInputs(prev => ({ ...prev, [tab]: e.target.value }))}
                           placeholder={placeholderText}
-                          className={`flex-1 w-full bg-slate-950/80 border-2 rounded-xl p-2.5 sm:p-3 text-white text-sm sm:text-base font-bold placeholder-white/35 resize-none outline-none transition-all shadow-inner leading-relaxed ${cfg.textareaBorder}`}
+                          className={`flex-1 w-full bg-slate-950/80 border-2 rounded-xl p-2.5 sm:p-3 text-white text-lg sm:text-xl lg:text-2xl font-bold placeholder:text-lg sm:placeholder:text-xl lg:placeholder:text-2xl placeholder:font-bold placeholder-white/50 resize-none outline-none transition-all shadow-inner leading-snug ${cfg.textareaBorder}`}
                         />
                       </div>
 
@@ -2803,7 +2864,7 @@ export function SlideRenderer({
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
                             exit={{ opacity: 0, height: 0 }}
-                            className="mt-1.5 p-2 rounded-lg bg-slate-950/80 border border-amber-400/40 text-xs font-bold text-slate-100 shrink-0 shadow-lg"
+                            className="mt-1.5 p-2 rounded-lg bg-slate-950/80 border border-amber-400/40 text-sm sm:text-base font-bold text-slate-100 shrink-0 shadow-lg"
                           >
                             <span className="text-yellow-400 mr-1 font-black">💡 Ejemplo Modelo:</span>
                             <span className="inline-block">{renderColoredGrammarSentence(customData.example)}</span>
@@ -2840,8 +2901,16 @@ export function SlideRenderer({
               return (
                 <div className="relative flex-1 flex flex-col justify-between p-6 sm:p-8 z-10 min-h-0 overflow-hidden bg-gradient-to-br from-[#0a0f24] via-[#12163b] to-[#080c1d]">
                   {/* Vibrant Ambient Glow Orbs */}
-                  <div className="pointer-events-none absolute -top-16 left-1/4 w-[500px] h-[300px] bg-gradient-to-b from-purple-500/20 via-pink-500/10 to-transparent blur-3xl animate-pulse" aria-hidden="true" />
-                  <div className="pointer-events-none absolute -bottom-10 right-10 w-[450px] h-[280px] bg-gradient-to-tl from-cyan-500/20 via-blue-500/10 to-transparent blur-3xl animate-pulse" aria-hidden="true" />
+                  <div
+                    className="pointer-events-none absolute -top-28 left-[18%] w-[680px] h-[440px]"
+                    style={{ background: 'radial-gradient(ellipse at center, rgba(168,85,247,0.20) 0%, rgba(236,72,153,0.09) 42%, transparent 72%)' }}
+                    aria-hidden="true"
+                  />
+                  <div
+                    className="pointer-events-none absolute -bottom-24 right-0 w-[620px] h-[420px]"
+                    style={{ background: 'radial-gradient(ellipse at center, rgba(6,182,212,0.20) 0%, rgba(59,130,246,0.09) 42%, transparent 72%)' }}
+                    aria-hidden="true"
+                  />
 
                   {/* Header */}
                   <div className="shrink-0 mb-3 flex items-center justify-between">
@@ -2873,16 +2942,16 @@ export function SlideRenderer({
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: -20 }}
                         transition={{ duration: 0.28, ease: 'easeOut' }}
-                        className="flex-1 flex flex-col justify-between rounded-[2.2rem] border-2 border-purple-400/40 bg-[#0c102a]/90 p-6 sm:p-9 lg:p-11 shadow-[0_0_50px_rgba(168,85,247,0.25)] backdrop-blur-2xl text-center min-h-[300px]"
+                        className="flex-1 flex flex-col justify-between rounded-[2.2rem] border-2 border-purple-400/40 bg-[#0c102a]/90 p-6 sm:p-9 lg:p-11 shadow-[0_0_50px_rgba(168,85,247,0.25)] text-center min-h-[300px]"
                       >
                         {/* Audio Waveform Animation Visualizer */}
                         <div className="flex items-center justify-center gap-1.5 mb-2">
                           {[16, 28, 42, 24, 36, 48, 30, 20, 38, 26, 44, 18].map((h, i) => (
                             <motion.div
                               key={i}
-                              animate={{ height: [h * 0.4, h, h * 0.5, h * 0.9, h * 0.4] }}
+                              animate={{ scaleY: [0.4, 1, 0.5, 0.9, 0.4] }}
                               transition={{ repeat: Infinity, duration: 1.2 + (i % 4) * 0.2, ease: 'easeInOut' }}
-                              className="w-1.5 rounded-full bg-gradient-to-t from-cyan-400 via-purple-400 to-pink-400 shadow-sm shadow-purple-400/50"
+                              className="w-1.5 origin-center rounded-full bg-gradient-to-t from-cyan-400 via-purple-400 to-pink-400 shadow-sm shadow-purple-400/50"
                               style={{ height: `${h}px` }}
                             />
                           ))}
@@ -3003,11 +3072,13 @@ export function SlideRenderer({
         <div className="relative flex-1 flex flex-col justify-between p-6 sm:p-8 z-10 min-h-0 overflow-hidden">
           {/* Ambient luminous glow blobs */}
           <div
-            className="pointer-events-none absolute -top-16 left-1/4 w-[500px] h-[320px] bg-gradient-to-b from-cyan-400/25 via-violet-600/15 to-transparent blur-3xl"
+            className="pointer-events-none absolute -top-28 left-[18%] w-[680px] h-[460px]"
+            style={{ background: 'radial-gradient(ellipse at center, rgba(34,211,238,0.24) 0%, rgba(124,58,237,0.12) 42%, transparent 72%)' }}
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -bottom-10 -right-10 w-[420px] h-[300px] bg-pink-500/20 blur-3xl"
+            className="pointer-events-none absolute -bottom-24 -right-24 w-[580px] h-[440px]"
+            style={{ background: 'radial-gradient(ellipse at center, rgba(236,72,153,0.20) 0%, transparent 72%)' }}
             aria-hidden="true"
           />
 
@@ -3304,6 +3375,7 @@ export function SlideRenderer({
               <div className="relative w-full h-full max-h-[480px] rounded-3xl overflow-hidden border-[3px] border-cyan-400/80 shadow-[0_0_35px_rgba(168,85,247,0.45)] bg-black/40 p-1 bg-gradient-to-br from-cyan-500/30 via-purple-600/30 to-pink-500/30">
                 <div className="w-full h-full rounded-[22px] overflow-hidden">
                   <img
+                    decoding="async"
                     src={slide.imageUrl || '/images/teens-basic-zero-class-01/slide-05.jpg'}
                     alt={slide.title}
                     className="w-full h-full object-cover"
@@ -3400,6 +3472,7 @@ export function SlideRenderer({
                   <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
                 </div>
                 <img
+                  decoding="async"
                   src={slide.imageUrl || '/images/teens-basic-zero-class-01/slide-03.jpg'}
                   alt={slide.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -3490,7 +3563,7 @@ export function SlideRenderer({
                       <button
                         type="button"
                         onClick={() => setSpotlightElement({ ...openingCards[0], total: 3, items: openingCards })}
-                        className="relative group bg-[#111a48]/90 border-2 border-cyan-500/50 hover:border-cyan-300 hover:bg-[#182464] rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between items-center text-center backdrop-blur-xl shadow-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-cyan-400 min-h-0"
+                        className="relative group bg-[#111a48]/90 border-2 border-cyan-500/50 hover:border-cyan-300 hover:bg-[#182464] rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between items-center text-center shadow-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-cyan-400 min-h-0"
                         title="Haz clic para ver gigante en pantalla"
                       >
                         {/* Top Bar */}
@@ -3519,7 +3592,7 @@ export function SlideRenderer({
                       <button
                         type="button"
                         onClick={() => setSpotlightElement({ ...openingCards[1], total: 3, items: openingCards })}
-                        className="relative group bg-[#15174c]/90 border-2 border-indigo-400/50 hover:border-indigo-300 hover:bg-[#1f2066] rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between items-center text-center backdrop-blur-xl shadow-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-indigo-400 min-h-0"
+                        className="relative group bg-[#15174c]/90 border-2 border-indigo-400/50 hover:border-indigo-300 hover:bg-[#1f2066] rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between items-center text-center shadow-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-indigo-400 min-h-0"
                         title="Haz clic para ver gigante en pantalla"
                       >
                         {/* Top Bar */}
@@ -3548,7 +3621,7 @@ export function SlideRenderer({
                       <button
                         type="button"
                         onClick={() => setSpotlightElement({ ...openingCards[2], total: 3, items: openingCards })}
-                        className="relative group bg-[#1a1744]/90 border-2 border-amber-400/50 hover:border-amber-300 hover:bg-[#28205c] rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between items-center text-center backdrop-blur-xl shadow-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-amber-400 min-h-0"
+                        className="relative group bg-[#1a1744]/90 border-2 border-amber-400/50 hover:border-amber-300 hover:bg-[#28205c] rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between items-center text-center shadow-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-amber-400 min-h-0"
                         title="Haz clic para ver gigante en pantalla"
                       >
                         {/* Top Bar */}
@@ -3616,6 +3689,7 @@ export function SlideRenderer({
                 </div>
                 <div className="w-full h-full rounded-[22px] overflow-hidden">
                   <img
+                    decoding="async"
                     src={slide.imageUrl || '/images/teens-basic-zero-class-01/slide-01.jpg'}
                     alt={slide.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -3712,6 +3786,7 @@ export function SlideRenderer({
                 </div>
 
                 <img
+                  decoding="async"
                   src={slide.imageUrl || '/images/teens-basic-zero-class-01/slide-20.jpg'}
                   alt={slide.title}
                   className="w-full h-full object-cover"
@@ -3778,8 +3853,16 @@ export function SlideRenderer({
       ) : slide.type === 'objectives-animated' ? (
         <div className="relative flex-1 flex flex-col justify-between p-6 sm:p-8 z-10 min-h-0 overflow-hidden">
           {/* Ambient luminous glow blobs */}
-          <div className="pointer-events-none absolute -top-16 left-1/4 w-[400px] h-[250px] bg-gradient-to-b from-cyan-400/20 via-violet-600/10 to-transparent blur-3xl" aria-hidden="true" />
-          <div className="pointer-events-none absolute -bottom-10 -right-10 w-[350px] h-[250px] bg-pink-500/15 blur-3xl" aria-hidden="true" />
+          <div
+            className="pointer-events-none absolute -top-28 left-[18%] w-[580px] h-[390px]"
+            style={{ background: 'radial-gradient(ellipse at center, rgba(34,211,238,0.20) 0%, rgba(124,58,237,0.10) 42%, transparent 72%)' }}
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute -bottom-24 -right-24 w-[520px] h-[390px]"
+            style={{ background: 'radial-gradient(ellipse at center, rgba(236,72,153,0.15) 0%, transparent 72%)' }}
+            aria-hidden="true"
+          />
 
           {/* Header */}
           <div className="shrink-0 mb-2 flex items-center justify-between">
@@ -3934,7 +4017,7 @@ export function SlideRenderer({
                   ))}
                 </div>
               ) : (
-                <div className="flex-1 flex flex-col justify-between rounded-3xl border-2 border-cyan-300/80 bg-slate-950/85 p-6 sm:p-8 shadow-[0_0_50px_rgba(6,182,212,0.35)] backdrop-blur-2xl">
+                <div className="flex-1 flex flex-col justify-between rounded-3xl border-2 border-cyan-300/80 bg-slate-950/85 p-6 sm:p-8 shadow-[0_0_50px_rgba(6,182,212,0.35)]">
                   <div className="flex items-center justify-between text-xs sm:text-sm font-black uppercase tracking-wider text-cyan-300">
                     <span className="bg-cyan-400/20 border-2 border-cyan-400/40 px-3.5 py-1.5 rounded-xl text-white font-black shadow-sm">
                       Frase en Foco #{readingLineIndex + 1}
@@ -3992,6 +4075,7 @@ export function SlideRenderer({
             <div className="w-[40%] h-full flex flex-col justify-center min-h-0">
               <div className="relative w-full h-full max-h-[460px] rounded-3xl overflow-hidden border-2 border-sky-400/40 shadow-xl bg-black/40">
                 <img
+                  decoding="async"
                   src={slide.imageUrl || '/images/adults-basic-zero-class-01/slide-06.jpg'}
                   alt={slide.title}
                   className="w-full h-full object-cover"
@@ -4049,7 +4133,7 @@ export function SlideRenderer({
               <div className="flex-1 flex flex-row items-stretch gap-6 min-h-0 py-1">
                 {/* Left side: Audio Controls & Transcription */}
                 <div className="w-[48%] h-full flex flex-col justify-between gap-3 min-h-0">
-                  <div className="rounded-3xl border-2 border-indigo-400/50 bg-slate-950/85 p-5 sm:p-6 shadow-2xl backdrop-blur-xl flex flex-col justify-between shrink-0">
+                  <div className="rounded-3xl border-2 border-indigo-400/50 bg-slate-950/85 p-5 sm:p-6 shadow-2xl flex flex-col justify-between shrink-0">
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-xs sm:text-sm font-black uppercase tracking-[0.2em] text-indigo-300">
                         🎧 Audio de la Clase
@@ -4144,7 +4228,7 @@ export function SlideRenderer({
                   </div>
 
                   {/* Teacher Transcript Toggle */}
-                  <div className="rounded-3xl border-2 border-violet-400/40 bg-slate-950/85 p-5 sm:p-6 flex-1 flex flex-col justify-between shadow-2xl backdrop-blur-xl min-h-0">
+                  <div className="rounded-3xl border-2 border-violet-400/40 bg-slate-950/85 p-5 sm:p-6 flex-1 flex flex-col justify-between shadow-2xl min-h-0">
                     <button
                       onClick={() => setShowListeningTranscript(!showListeningTranscript)}
                       className="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-2xl bg-violet-600/30 hover:bg-violet-600/50 text-violet-100 text-base font-black border-2 border-violet-500/40 transition-all hover:scale-[1.01] active:scale-98 cursor-pointer shadow-md"
@@ -4187,7 +4271,7 @@ export function SlideRenderer({
                 {/* Right side: Comprehension Quiz */}
                 <div className="w-[52%] h-full flex flex-col justify-between min-h-0">
                   {slide.listeningData.question ? (
-                    <div className="rounded-3xl border-2 border-pink-400/50 bg-slate-950/85 p-6 sm:p-7 shadow-2xl backdrop-blur-xl flex flex-col justify-between h-full min-h-0">
+                    <div className="rounded-3xl border-2 border-pink-400/50 bg-slate-950/85 p-6 sm:p-7 shadow-2xl flex flex-col justify-between h-full min-h-0">
                       <div>
                         <span className="text-xs sm:text-sm font-black uppercase tracking-[0.2em] text-pink-300">
                           🎯 Pregunta de Comprensión
@@ -4321,7 +4405,7 @@ export function SlideRenderer({
             return (
               <div className="flex-1 flex flex-col justify-between w-full min-h-0 py-0.5 gap-1.5 sm:gap-2">
                 {/* Spanish Prompt Card with Conversational Speaker Highlight */}
-                <div className="rounded-xl sm:rounded-2xl bg-slate-950/85 border-2 border-emerald-400/60 p-2 sm:p-2.5 shadow-[0_0_35px_rgba(16,185,129,0.2)] text-center backdrop-blur-xl shrink-0">
+                <div className="rounded-xl sm:rounded-2xl bg-slate-950/85 border-2 border-emerald-400/60 p-2 sm:p-2.5 shadow-[0_0_35px_rgba(16,185,129,0.2)] text-center shrink-0">
                   <div className="text-[10px] sm:text-xs font-black uppercase tracking-[0.15em] text-emerald-400 mb-0.5">
                     🇪🇸 Frase en Español a Traducir
                   </div>
@@ -4643,7 +4727,7 @@ export function SlideRenderer({
                       value={currentText}
                       onChange={e => setWritingInputs(prev => ({ ...prev, [tab]: e.target.value }))}
                       placeholder={placeholderText}
-                      className={`flex-1 w-full bg-slate-950/80 border-2 rounded-xl p-2.5 sm:p-3 text-white text-sm sm:text-base font-bold placeholder-white/35 resize-none outline-none transition-all shadow-inner leading-relaxed ${cfg.textareaBorder}`}
+                      className={`flex-1 w-full bg-slate-950/80 border-2 rounded-xl p-2.5 sm:p-3 text-white text-lg sm:text-xl lg:text-2xl font-bold placeholder:text-lg sm:placeholder:text-xl lg:placeholder:text-2xl placeholder:font-bold placeholder-white/50 resize-none outline-none transition-all shadow-inner leading-snug ${cfg.textareaBorder}`}
                     />
                   </div>
 
@@ -4679,7 +4763,7 @@ export function SlideRenderer({
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="mt-1.5 p-2 rounded-lg bg-slate-950/80 border border-amber-400/40 text-xs font-bold text-slate-100 shrink-0 shadow-lg"
+                        className="mt-1.5 p-2 rounded-lg bg-slate-950/80 border border-amber-400/40 text-sm sm:text-base font-bold text-slate-100 shrink-0 shadow-lg"
                       >
                         <span className="text-yellow-400 mr-1 font-black">💡 Ejemplo Modelo:</span>
                         <span className="inline-block">{renderColoredGrammarSentence(customData.example)}</span>
@@ -4726,7 +4810,7 @@ export function SlideRenderer({
           </div>
 
           {/* Speaking Hero Spotlight Card */}
-          <div className="flex-1 flex flex-col justify-between rounded-3xl border-2 border-emerald-400/50 bg-[#0c1f1d]/90 p-8 shadow-[0_0_35px_rgba(16,185,129,0.25)] backdrop-blur-md">
+          <div className="flex-1 flex flex-col justify-between rounded-3xl border-2 border-emerald-400/50 bg-[#0c1f1d]/90 p-8 shadow-[0_0_35px_rgba(16,185,129,0.25)]">
             <div className="flex items-center justify-between text-xs font-black uppercase tracking-wider text-emerald-400">
               <span>Misión de Conversación #{speakingIndex + 1}</span>
               <span>¡Habla en Inglés! 🎙️</span>
@@ -4897,7 +4981,7 @@ export function SlideRenderer({
                       animate={{ opacity: 1, y: 0 }}
                       className={`${
                         isScreenShareExerciseSlide
-                          ? 'text-2xl sm:text-3xl md:text-[2.4rem] font-black leading-snug p-5 sm:p-7 min-h-[105px] sm:min-h-[125px] flex items-center justify-center text-center bg-[#101740]/95 rounded-2xl sm:rounded-3xl border-2 border-cyan-400/80 shadow-[0_0_25px_rgba(6,182,212,0.35)] backdrop-blur-md text-white drop-shadow-sm'
+                          ? 'text-2xl sm:text-3xl md:text-[2.4rem] font-black leading-snug p-5 sm:p-7 min-h-[105px] sm:min-h-[125px] flex items-center justify-center text-center bg-[#101740]/95 rounded-2xl sm:rounded-3xl border-2 border-cyan-400/80 shadow-[0_0_25px_rgba(6,182,212,0.35)] text-white drop-shadow-sm'
                           : 'text-lg sm:text-3xl font-medium leading-relaxed p-4 sm:p-6 bg-black/10 rounded-xl sm:rounded-2xl border border-white/10 shadow-lg'
                       }`}
                     >
@@ -4921,50 +5005,58 @@ export function SlideRenderer({
 
               {/* WhatsApp homework share & Copy to clipboard */}
               {(slide.type === 'homework' || (slide.title || '').toLowerCase().includes('homework')) && (
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
+                <div className="mt-6 flex flex-col gap-3">
+                  <div className="rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3 py-2 text-xs sm:text-sm font-bold text-emerald-100 flex items-center gap-2 shrink-0">
+                    <span className="shrink-0 text-base">📸</span>
+                    <span>
+                      <strong className="text-emerald-300">Nota:</strong> Toma una foto de la tarea en tu cuaderno y compártela por <strong className="text-emerald-300">WhatsApp</strong>.
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const hw = slide.content ? slide.content.join('\n') : '';
+                        let vid = slide.videoUrl;
+                        if (vid?.includes('/embed/')) vid = vid.replace('/embed/', '/watch?v=');
+                        const vidText = vid ? `\n🎬 Video: ${vid}` : '';
+                        const msg = `📚 Tarea de la clase "${cls.title}":\n\n${slide.description}\n\n${hw}${vidText}\n\n📸 *Nota:* Toma una foto de la tarea en tu cuaderno y compártela por WhatsApp.\n\n¡Mucho éxito!`;
+                        if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                          navigator.clipboard.writeText(msg).catch(() => {});
+                        }
+                        setCopiedHomework(true);
+                        setTimeout(() => setCopiedHomework(false), 3000);
+                      }}
+                      className="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-lg border border-slate-600 cursor-pointer hover:scale-105 active:scale-95"
+                      title="Copiar texto de la tarea al portapapeles"
+                    >
+                      {copiedHomework ? (
+                        <>
+                          <Check className="w-5 h-5 text-emerald-400 stroke-[3]" />
+                          <span className="text-emerald-300">¡Copiado al portapapeles! ✅</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-5 h-5 text-cyan-300" />
+                          <span>Copiar al portapapeles</span>
+                        </>
+                      )}
+                    </button>
+
+                    <button onClick={() => {
                       const hw = slide.content ? slide.content.join('\n') : '';
                       let vid = slide.videoUrl;
                       if (vid?.includes('/embed/')) vid = vid.replace('/embed/', '/watch?v=');
                       const vidText = vid ? `\n🎬 Video: ${vid}` : '';
-                      const msg = `📚 Tarea de la clase "${cls.title}":\n\n${slide.description}\n\n${hw}${vidText}\n\n¡Mucho éxito!`;
-                      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-                        navigator.clipboard.writeText(msg).catch(() => {});
-                      }
-                      setCopiedHomework(true);
-                      setTimeout(() => setCopiedHomework(false), 3000);
-                    }}
-                    className="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-lg border border-slate-600 cursor-pointer hover:scale-105 active:scale-95"
-                    title="Copiar texto de la tarea al portapapeles"
-                  >
-                    {copiedHomework ? (
-                      <>
-                        <Check className="w-5 h-5 text-emerald-400 stroke-[3]" />
-                        <span className="text-emerald-300">¡Copiado al portapapeles! ✅</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-5 h-5 text-cyan-300" />
-                        <span>Copiar al portapapeles</span>
-                      </>
-                    )}
-                  </button>
-
-                  <button onClick={() => {
-                    const hw = slide.content ? slide.content.join('\n') : '';
-                    let vid = slide.videoUrl;
-                    if (vid?.includes('/embed/')) vid = vid.replace('/embed/', '/watch?v=');
-                    const vidText = vid ? `\n🎬 Video: ${vid}` : '';
-                    const msg = `📚 Tarea de la clase "${cls.title}":\n\n${slide.description}\n\n${hw}${vidText}\n\n¡Mucho éxito!`;
-                    window.open(`https://wa.me/?text=${safeEncodeURIComponent(msg)}`, '_blank');
-                  }} className="flex items-center gap-2 bg-[#25D366] hover:bg-[#128C7E] text-white font-bold py-3 px-6 rounded-xl transition-all shadow-lg cursor-pointer hover:scale-105 active:scale-95">
-                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">
-                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-                    </svg>
-                    Compartir por WhatsApp
-                  </button>
+                      const msg = `📚 Tarea de la clase "${cls.title}":\n\n${slide.description}\n\n${hw}${vidText}\n\n📸 *Nota:* Toma una foto de la tarea en tu cuaderno y compártela por WhatsApp.\n\n¡Mucho éxito!`;
+                      window.open(`https://wa.me/?text=${safeEncodeURIComponent(msg)}`, '_blank');
+                    }} className="flex items-center gap-2 bg-[#25D366] hover:bg-[#128C7E] text-white font-bold py-3 px-6 rounded-xl transition-all shadow-lg cursor-pointer hover:scale-105 active:scale-95">
+                      <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                      </svg>
+                      Compartir por WhatsApp
+                    </button>
+                  </div>
                 </div>
               )}
 
@@ -5049,7 +5141,7 @@ export function SlideRenderer({
               <div className="w-[42%] h-full flex items-center justify-center min-h-0">
                 <div className="relative w-full h-full max-h-[480px] rounded-3xl overflow-hidden border-[3px] border-cyan-400/80 shadow-[0_0_35px_rgba(168,85,247,0.4)] bg-black/40 p-1 bg-gradient-to-br from-cyan-500/30 via-purple-600/30 to-pink-500/30">
                   <div className="w-full h-full rounded-[22px] overflow-hidden">
-                    <img src={slide.imageUrl} referrerPolicy="no-referrer" alt={slide.title}
+                    <img decoding="async" src={slide.imageUrl} referrerPolicy="no-referrer" alt={slide.title}
                       className="w-full h-full object-cover" onError={() => setImageError(true)}
                     />
                   </div>
@@ -5062,10 +5154,11 @@ export function SlideRenderer({
         </>
       )
       }
+      </Suspense>
 
       {/* Teacher Note */}
       {(section.action || (slide as any).teacherNote || isOpeningSlide || isGoalsSlide || slide.type === 'objectives-animated' || isSpinningWheelSlide) && !isSpeakingBossBattle && !isRoleplaySlide && !isHomeworkSlide && !isVideoHomeworkSlide && !isWrapUpSlide && !hideTeacherNote && (
-        <div className={`${isScreenShareExerciseSlide ? 'p-2 sm:p-2.5' : 'p-2.5 sm:p-3.5'} bg-gradient-to-r from-[#1e1538]/90 via-[#1a183b]/85 to-[#12132e]/90 backdrop-blur-lg border-t-2 border-amber-400/35 shrink-0 mt-auto shadow-inner select-none`}>
+        <div className={`${isScreenShareExerciseSlide ? 'p-2 sm:p-2.5' : 'p-2.5 sm:p-3.5'} bg-gradient-to-r from-[#1e1538]/90 via-[#1a183b]/85 to-[#12132e]/90 border-t-2 border-amber-400/35 shrink-0 mt-auto shadow-inner select-none`}>
           <p className={`${isScreenShareExerciseSlide ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm'} text-amber-100/90 font-medium flex items-center gap-2 flex-wrap sm:flex-nowrap`}>
             <span className="inline-flex items-center gap-1 bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 px-2.5 py-0.5 rounded-md font-black tracking-wide uppercase text-[10px] sm:text-xs shadow-md shadow-amber-400/30 shrink-0">
               👩‍🏫 NOTA PARA EL PROFE
@@ -5096,7 +5189,7 @@ export function SlideRenderer({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSpotlightElement(null)}
-            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6 cursor-pointer"
+            className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 sm:p-6 cursor-pointer"
           >
             <motion.div
               initial={{ scale: 0.85, opacity: 0, y: 20 }}
@@ -5120,6 +5213,7 @@ export function SlideRenderer({
                 <div className="w-full flex flex-col items-center gap-3">
                   <div className="w-full max-h-[52vh] rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-black/50 flex items-center justify-center">
                     <img
+                      decoding="async"
                       src={spotlightElement.imageUrl}
                       alt={spotlightElement.text}
                       className="w-full h-full object-contain max-h-[50vh] rounded-xl"

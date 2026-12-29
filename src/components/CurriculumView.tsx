@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown, BookOpen, Clock, Target, PlayCircle, Users, Play } from 'lucide-react';
 import { CurriculumLevel, CurriculumClass } from '../types';
@@ -13,7 +13,22 @@ export function CurriculumView() {
 
   const [expandedLevel, setExpandedLevel] = useState<string | null>(curriculumLevels.length > 0 ? curriculumLevels[0].id : null);
   const [expandedClass, setExpandedClass] = useState<string | null>(null);
-  const [presentingClass, setPresentingClass] = useState<CurriculumClass | null>(null);
+  const [presentingSession, setPresentingSession] = useState<{ cls: CurriculumClass; initialTarget: 'start' | 'homework' } | null>(null);
+  const savedScrollYRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (presentingSession) {
+      if (savedScrollYRef.current === null) {
+        savedScrollYRef.current = window.scrollY;
+      }
+    } else if (savedScrollYRef.current !== null) {
+      const targetY = savedScrollYRef.current;
+      savedScrollYRef.current = null;
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: targetY, behavior: 'auto' });
+      });
+    }
+  }, [presentingSession]);
 
   const toggleLevel = (id: string) => {
     setExpandedLevel(prev => prev === id ? null : id);
@@ -27,7 +42,7 @@ export function CurriculumView() {
 
   return (
     <>
-      <div className="max-w-4xl mx-auto py-8">
+      <div className={presentingSession ? 'hidden' : 'max-w-4xl mx-auto py-8'}>
         <div className="mb-10 text-center sm:text-left flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div>
             <h1 className="text-4xl font-extrabold text-gray-900 tracking-tight">Plan de Estudios Completo</h1>
@@ -92,10 +107,18 @@ export function CurriculumView() {
                               <h3 className="font-bold text-indigo-900 text-lg">{cls.title}</h3>
                               <p className="text-sm text-gray-500">{cls.description}</p>
                             </div>
-                            <div className="flex items-center gap-4">
+                            <div className="flex items-center gap-2 sm:gap-3">
                               <button 
-                                onClick={(e) => { e.stopPropagation(); setPresentingClass(cls); }}
-                                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl flex items-center gap-2 transition-colors"
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); setPresentingSession({ cls, initialTarget: 'homework' }); }}
+                                className="px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-sm font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+                                title="Ir directamente a la tarea de esta clase"
+                              >
+                                <BookOpen className="w-4 h-4" /> Ir a la tarea
+                              </button>
+                              <button 
+                                onClick={(e) => { e.stopPropagation(); setPresentingSession({ cls, initialTarget: 'start' }); }}
+                                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl flex items-center gap-2 transition-colors cursor-pointer"
                               >
                                 <Play className="w-4 h-4" /> Presentar
                               </button>
@@ -223,8 +246,12 @@ export function CurriculumView() {
       </div>
 
       <AnimatePresence>
-        {presentingClass && (
-          <PresentationViewer cls={presentingClass} onClose={() => setPresentingClass(null)} />
+        {presentingSession && (
+          <PresentationViewer
+            cls={presentingSession.cls}
+            initialSlideTarget={presentingSession.initialTarget}
+            onClose={() => setPresentingSession(null)}
+          />
         )}
       </AnimatePresence>
     </>

@@ -16,6 +16,34 @@ interface PresentationViewerProps {
   onSlideUpdate?: () => void;
   studentId?: string | null;
   studentName?: string;
+  initialSlideTarget?: 'start' | 'homework';
+}
+
+function findHomeworkSlideIndex(slides: { section: ClassSection; slide: ClassSlide }[]): number {
+  if (slides.length === 0) return 0;
+  const typedIdx = slides.findIndex(({ slide }) => slide.type === 'homework');
+  if (typedIdx !== -1) return typedIdx;
+
+  const titledIdx = slides.findIndex(
+    ({ slide }, idx) =>
+      idx > 0 &&
+      slide.type !== 'video' &&
+      slide.type !== 'video-task' &&
+      /homework|tarea/i.test(slide.title || '') &&
+      !/video.*homework|tarea.*video/i.test(slide.title || '')
+  );
+  if (titledIdx !== -1) return titledIdx;
+
+  const videoHwIdx = slides.findIndex(
+    ({ slide }, idx) =>
+      idx > 0 &&
+      (slide.type === 'video' ||
+        slide.type === 'video-task' ||
+        /video.*homework|tarea.*video/i.test(slide.title || ''))
+  );
+  if (videoHwIdx !== -1) return videoHwIdx;
+
+  return Math.max(0, slides.length - 1);
 }
 
 
@@ -198,11 +226,10 @@ const DEFAULT_THEME = {
   inactiveClass: 'bg-indigo-500/15 text-indigo-200 border-indigo-400/40 hover:text-white hover:bg-indigo-500/30',
 };
 
-export function PresentationViewer({ cls, onClose, onComplete, studentId, studentName }: PresentationViewerProps) {
+export function PresentationViewer({ cls, onClose, onComplete, studentId, studentName, initialSlideTarget = 'start' }: PresentationViewerProps) {
   const experimentalSpeakingEnabled = import.meta.env.VITE_EXPERIMENTAL_SPEAKING_ASSESSMENT === 'true';
   const enhancedClass = useMemo(() => enhancePresentationClass(cls), [cls]);
   const [isCompletedModalOpen, setIsCompletedModalOpen] = useState(false);
-  const [currentIndex, setCurrentIndex] = useState(0);
 
   // Flatten all slides from sections (memoized)
   const allSlides = useMemo(() => {
@@ -224,11 +251,15 @@ export function PresentationViewer({ cls, onClose, onComplete, studentId, studen
     return slides;
   }, [enhancedClass, experimentalSpeakingEnabled]);
 
-  // Reset index when active class changes
+  const [currentIndex, setCurrentIndex] = useState(() =>
+    initialSlideTarget === 'homework' ? findHomeworkSlideIndex(allSlides) : 0
+  );
+
+  // Reset index when active class or target changes
   useEffect(() => {
-    setCurrentIndex(0);
+    setCurrentIndex(initialSlideTarget === 'homework' ? findHomeworkSlideIndex(allSlides) : 0);
     setIsCompletedModalOpen(false);
-  }, [cls?.id]);
+  }, [cls?.id, initialSlideTarget, allSlides]);
 
   // Safe clamped index to prevent out-of-bounds white screen
   const safeIndex = Math.max(0, Math.min(currentIndex, Math.max(0, allSlides.length - 1)));
@@ -335,7 +366,7 @@ export function PresentationViewer({ cls, onClose, onComplete, studentId, studen
       <div className="w-full h-[3px] bg-gradient-to-r from-cyan-400 via-indigo-500 via-purple-500 to-pink-500 shadow-[0_0_18px_rgba(99,102,241,0.9)] shrink-0 z-30" />
 
       {/* Top Bar */}
-      <div className="flex items-center justify-between p-2.5 sm:p-3.5 bg-gradient-to-r from-[#121946]/95 via-[#1a235c]/95 to-[#121946]/95 text-white shrink-0 border-b-2 border-indigo-500/40 backdrop-blur-xl select-none z-20 shadow-xl">
+      <div className="flex items-center justify-between p-2.5 sm:p-3.5 bg-gradient-to-r from-[#121946]/95 via-[#1a235c]/95 to-[#121946]/95 text-white shrink-0 border-b-2 border-indigo-500/40 select-none z-20 shadow-xl">
         <div className="flex-1 min-w-0 mr-2">
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
             <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider bg-gradient-to-r from-cyan-500/25 via-indigo-500/25 to-purple-500/25 px-3 py-0.5 rounded-full border border-cyan-400/50 text-cyan-200 shadow-[0_0_12px_rgba(6,182,212,0.3)]">
@@ -401,7 +432,7 @@ export function PresentationViewer({ cls, onClose, onComplete, studentId, studen
       </div>
 
       {/* Station Steps Progress Timeline (Clean, Scrollbar-Free, Vibrant) */}
-      <div className="w-full bg-gradient-to-r from-[#0e153b]/95 via-[#161f52]/95 to-[#0e153b]/95 backdrop-blur-xl border-b-2 border-indigo-500/30 px-3 sm:px-6 py-2 flex items-center justify-between gap-3 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden select-none z-20 shrink-0 shadow-md">
+      <div className="w-full bg-gradient-to-r from-[#0e153b]/95 via-[#161f52]/95 to-[#0e153b]/95 border-b-2 border-indigo-500/30 px-3 sm:px-6 py-2 flex items-center justify-between gap-3 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden select-none z-20 shrink-0 shadow-md">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-max mx-auto">
           {classModules.map((mod) => {
             const isCurrent = safeIndex >= mod.startIndex && safeIndex <= mod.endIndex;
@@ -436,9 +467,21 @@ export function PresentationViewer({ cls, onClose, onComplete, studentId, studen
       {/* Main Slide Area with Ambient Studio Lighting */}
       <div className="flex-1 relative flex items-center justify-center p-2 sm:p-4 lg:p-6 overflow-hidden min-h-0">
         {/* Atmospheric Ambient Glows behind the Slide Canvas */}
-        <div className="pointer-events-none absolute -top-10 -left-10 w-[600px] h-[450px] bg-cyan-500/22 rounded-full blur-[140px]" aria-hidden="true" />
-        <div className="pointer-events-none absolute top-1/4 left-1/3 w-[700px] h-[500px] bg-indigo-600/25 rounded-full blur-[160px]" aria-hidden="true" />
-        <div className="pointer-events-none absolute -bottom-10 -right-10 w-[600px] h-[450px] bg-fuchsia-600/22 rounded-full blur-[140px]" aria-hidden="true" />
+        <div
+          className="pointer-events-none absolute -top-36 -left-36 w-[820px] h-[680px] rounded-full"
+          style={{ background: 'radial-gradient(ellipse at center, rgba(6,182,212,0.22) 0%, rgba(6,182,212,0.08) 40%, transparent 72%)' }}
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute top-[12%] left-[22%] w-[960px] h-[760px] rounded-full"
+          style={{ background: 'radial-gradient(ellipse at center, rgba(79,70,229,0.25) 0%, rgba(79,70,229,0.09) 42%, transparent 72%)' }}
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-36 -right-36 w-[820px] h-[680px] rounded-full"
+          style={{ background: 'radial-gradient(ellipse at center, rgba(192,38,211,0.22) 0%, rgba(192,38,211,0.08) 40%, transparent 72%)' }}
+          aria-hidden="true"
+        />
 
         <AnimatePresence mode="wait">
           <motion.div
@@ -449,8 +492,6 @@ export function PresentationViewer({ cls, onClose, onComplete, studentId, studen
             transition={{ duration: 0.2, ease: 'easeOut' }}
             className="relative w-full max-w-[min(1600px,calc((100vh-5.5rem)*16/9))] aspect-[16/9] max-h-[calc(100vh-5.5rem)] min-h-[460px] sm:min-h-[540px] mx-auto p-[2.5px] rounded-[1.6rem] sm:rounded-[2.1rem] bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-indigo-500 shadow-[0_0_60px_rgba(99,102,241,0.45),0_0_110px_rgba(6,182,212,0.25)] flex flex-col shrink-0 overflow-hidden"
           >
-            <div className="absolute -inset-[100%] animate-[spin_10s_linear_infinite] bg-[conic-gradient(from_0deg,#06b6d4,#8b5cf6,#ec4899,#06b6d4)] opacity-50 blur-[2px] pointer-events-none" />
-
             <div className="relative w-full h-full rounded-[1.45rem] sm:rounded-[1.95rem] overflow-hidden bg-[#0c102b] z-10 select-text shadow-2xl">
               <SlideRenderer
                 cls={cls}

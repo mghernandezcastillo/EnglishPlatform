@@ -1,9 +1,10 @@
 import { CalendarDays, Clock3, ExternalLink, UserRound, Video } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { studentAgendaService, type StudentNextClass } from '../features/agenda/studentAgendaService';
 
 interface NextClassCardProps {
   studentId?: string | null;
+  paused?: boolean;
 }
 
 const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -48,10 +49,12 @@ function safeMeetingUrl(value: string | null) {
   }
 }
 
-export function NextClassCard({ studentId }: NextClassCardProps) {
+export function NextClassCard({ studentId, paused = false }: NextClassCardProps) {
   const [nextClass, setNextClass] = useState<StudentNextClass | null>(null);
   const [loading, setLoading] = useState(Boolean(studentId));
   const [failed, setFailed] = useState(false);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
 
   const loadNextClass = useCallback(async () => {
     if (!studentId) {
@@ -77,6 +80,7 @@ export function NextClassCard({ studentId }: NextClassCardProps) {
     setLoading(Boolean(studentId));
     loadNextClass();
     const refreshWhenVisible = () => {
+      if (pausedRef.current) return;
       if (document.visibilityState === 'visible') loadNextClass();
     };
     const timer = window.setInterval(refreshWhenVisible, 60000);

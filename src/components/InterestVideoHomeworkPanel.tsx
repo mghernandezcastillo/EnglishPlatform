@@ -143,7 +143,7 @@ export function InterestVideoHomeworkPanel({ cls, studentName }: InterestVideoHo
       `1️⃣ *10 Palabras Nuevas:* Mira el video y escribe en tu cuaderno *10 palabras que no conocías* con su significado.\n` +
       `2️⃣ *10 Frases Creadas por Ti:* Escribe *1 frase por cada palabra nueva (10 en total)*, ${grammarBlockMeta.promptEs} (*${classTopicSummary}*).\n` +
       `3️⃣ *Speaking (Próxima Clase):* Prepárate para *explicar con tus propias palabras de qué trató el video* al iniciar nuestra siguiente clase.\n\n` +
-      `📸 _Cuando termines tus 10 palabras y 10 frases, envía una foto por aquí._ ¡Mucho éxito! 🌟`
+      `📸 *Nota:* Toma una foto de la tarea en tu cuaderno y compártela por WhatsApp. ¡Mucho éxito! 🌟`
     );
   }, [
     cls,
@@ -312,6 +312,13 @@ export function InterestVideoHomeworkPanel({ cls, studentName }: InterestVideoHo
                 </p>
               </div>
             </div>
+          </div>
+
+          <div className="mt-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3 py-2 text-xs sm:text-sm font-bold text-emerald-100 flex items-center gap-2 shrink-0">
+            <span className="shrink-0 text-base">📸</span>
+            <span>
+              <strong className="text-emerald-300">Nota:</strong> Toma una foto de la tarea en tu cuaderno y compártela por <strong className="text-emerald-300">WhatsApp</strong>.
+            </span>
           </div>
         </div>
 

@@ -67,14 +67,31 @@ export function Dashboard({ completedLessonIds, approvedLevelIds, userLevel, stu
   const [activeLibraryCategoryTitle, setActiveLibraryCategoryTitle] = useState<string>('');
   const [expandedLevel, setExpandedLevel] = useState<string | null>(null);
   const [autoExpandedSeed, setAutoExpandedSeed] = useState('');
-  const [presentingClass, setPresentingClass] = useState<CurriculumClass | null>(null);
+  const [presentingSession, setPresentingSession] = useState<{ cls: CurriculumClass; initialTarget: 'start' | 'homework' } | null>(null);
   const [evaluatingClass, setEvaluatingClass] = useState<{ id: string, title: string } | null>(null);
   const [oralExamLevel, setOralExamLevel] = useState<CurriculumLevel | null>(null);
   const [evaluationRecords, setEvaluationRecords] = useState<EvaluationRecord[]>([]);
   const [isRefreshingEvaluations, setIsRefreshingEvaluations] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const moreMenuRef = useRef<HTMLDivElement>(null);
+  const isPresentingRef = useRef(false);
+  const savedScrollYRef = useRef<number | null>(null);
   const { brand } = useBrand();
+
+  useEffect(() => {
+    isPresentingRef.current = Boolean(presentingSession);
+    if (presentingSession) {
+      if (savedScrollYRef.current === null) {
+        savedScrollYRef.current = window.scrollY;
+      }
+    } else if (savedScrollYRef.current !== null) {
+      const targetY = savedScrollYRef.current;
+      savedScrollYRef.current = null;
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: targetY, behavior: 'auto' });
+      });
+    }
+  }, [presentingSession]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -104,6 +121,7 @@ export function Dashboard({ completedLessonIds, approvedLevelIds, userLevel, stu
   useEffect(() => {
     refreshEvaluations();
     const refreshWhenVisible = () => {
+      if (isPresentingRef.current) return;
       if (document.visibilityState === 'visible') refreshEvaluations();
     };
     const timer = window.setInterval(refreshWhenVisible, 60000); // was 15s, now 60s to reduce requests
@@ -187,7 +205,8 @@ export function Dashboard({ completedLessonIds, approvedLevelIds, userLevel, stu
   };
 
   return (
-    <div className={`max-w-7xl mx-auto py-8 px-4 sm:px-6 ${isKid ? 'bg-gradient-to-br from-yellow-50 via-cyan-50 to-pink-50 min-h-screen rounded-[3rem] shadow-inner p-8 border-4 border-yellow-200' : ''}`}>
+    <>
+    <div className={presentingSession ? 'hidden' : `max-w-7xl mx-auto py-8 px-4 sm:px-6 ${isKid ? 'bg-gradient-to-br from-yellow-50 via-cyan-50 to-pink-50 min-h-screen rounded-[3rem] shadow-inner p-8 border-4 border-yellow-200' : ''}`}>
       
       {/* Brand Header */}
       <div className="mb-8 flex items-center justify-center gap-4 sm:justify-start">
@@ -256,7 +275,7 @@ export function Dashboard({ completedLessonIds, approvedLevelIds, userLevel, stu
             )}
           </div>
 
-        <NextClassCard studentId={studentId} />
+        <NextClassCard studentId={studentId} paused={Boolean(presentingSession)} />
 
         {/* 3D Pixar Tiger Mascot Active Mission Banner */}
         <div
@@ -609,7 +628,7 @@ export function Dashboard({ completedLessonIds, approvedLevelIds, userLevel, stu
                 <p className={`text-lg mb-4 ${isKid ? 'text-white font-medium' : 'text-indigo-100'}`}>{nextClass.description}</p>
               </div>
               <button 
-                onClick={() => setPresentingClass(nextClass)}
+                onClick={() => setPresentingSession({ cls: nextClass, initialTarget: 'start' })}
                 className={`relative z-10 bg-white px-8 py-4 rounded-2xl font-bold text-lg shadow-lg flex items-center gap-3 transition-transform hover:scale-105 active:scale-95 whitespace-nowrap ${isKid ? 'text-pink-600 hover:bg-yellow-50 hover:text-pink-700' : 'text-indigo-600 hover:bg-indigo-50'}`}
               >
                 <Play className="w-6 h-6 fill-current" />
@@ -713,39 +732,57 @@ export function Dashboard({ completedLessonIds, approvedLevelIds, userLevel, stu
                               return (
                                 <motion.div
                                   key={cls.id}
-                                  onClick={() => setPresentingClass(cls)}
+                                  onClick={() => setPresentingSession({ cls, initialTarget: 'start' })}
                                   className={`relative bg-white rounded-2xl p-5 transition-all cursor-pointer flex flex-col h-full border-2 
                                     ${isClassCompleted 
                                       ? 'border-green-100 bg-green-50 hover:border-green-300 shadow-sm' 
                                       : 'border-indigo-100 hover:border-indigo-400 shadow-sm hover:shadow-md'
                                     }`}
                                 >
-                                  {isClassCompleted && (
-                                    <button 
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (onToggleClass) onToggleClass(cls.id);
-                                        else onFinishClass(cls.id);
-                                      }}
-                                      className="absolute top-4 right-4 bg-green-100 p-1 rounded-full hover:bg-green-200 transition-colors"
-                                    >
-                                      <CheckCircle className="w-5 h-5 text-green-600" />
-                                    </button>
-                                  )}
-                                  {!isClassCompleted && (
-                                    <button 
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (onToggleClass) onToggleClass(cls.id);
-                                        else onFinishClass(cls.id);
-                                      }}
-                                      className="absolute top-4 right-4 bg-gray-50 text-gray-300 p-1 rounded-full hover:bg-green-100 hover:text-green-600 transition-colors"
-                                      title="Marcar como completada manualmente"
-                                    >
-                                      <CheckCircle className="w-5 h-5" />
-                                    </button>
-                                  )}
-                                  <h4 className="text-lg font-bold text-gray-800 mb-1 leading-tight pr-8">{cls.title}</h4>
+                                  <div className="flex items-start justify-between gap-2 mb-1">
+                                    <h4 className="text-lg font-bold text-gray-800 leading-tight">{cls.title}</h4>
+                                    <div className="flex items-center gap-1.5 shrink-0">
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setPresentingSession({ cls, initialTarget: 'homework' });
+                                        }}
+                                        className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700 hover:bg-amber-100 hover:border-amber-300 transition-colors cursor-pointer"
+                                        title="Ir directamente a la tarea de esta clase"
+                                      >
+                                        <BookOpen className="w-3.5 h-3.5" />
+                                        <span>Ir a la tarea</span>
+                                      </button>
+                                      {isClassCompleted ? (
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            if (onToggleClass) onToggleClass(cls.id);
+                                            else onFinishClass(cls.id);
+                                          }}
+                                          className="bg-green-100 p-1 rounded-full hover:bg-green-200 transition-colors shrink-0 cursor-pointer"
+                                          title="Desmarcar completada"
+                                        >
+                                          <CheckCircle className="w-5 h-5 text-green-600" />
+                                        </button>
+                                      ) : (
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            if (onToggleClass) onToggleClass(cls.id);
+                                            else onFinishClass(cls.id);
+                                          }}
+                                          className="bg-gray-50 text-gray-300 p-1 rounded-full hover:bg-green-100 hover:text-green-600 transition-colors shrink-0 cursor-pointer"
+                                          title="Marcar como completada manualmente"
+                                        >
+                                          <CheckCircle className="w-5 h-5" />
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
                                   <p className="text-gray-500 text-sm flex-1">{cls.description}</p>
                                   
                                   <div className="mt-4 flex items-center justify-between">
@@ -965,17 +1002,19 @@ export function Dashboard({ completedLessonIds, approvedLevelIds, userLevel, stu
           </div>
         </div>
       )}
+    </div>
 
       <AnimatePresence>
-        {presentingClass && (
+        {presentingSession && (
           <PresentationViewer 
-            cls={presentingClass} 
+            cls={presentingSession.cls} 
+            initialSlideTarget={presentingSession.initialTarget}
             studentId={studentId}
             studentName={displayStudentName}
-            onClose={() => setPresentingClass(null)} 
+            onClose={() => setPresentingSession(null)} 
             onComplete={() => {
-              onFinishClass(presentingClass.id);
-              setPresentingClass(null);
+              onFinishClass(presentingSession.cls.id);
+              setPresentingSession(null);
             }}
           />
         )}
@@ -1017,6 +1056,6 @@ export function Dashboard({ completedLessonIds, approvedLevelIds, userLevel, stu
           />
         )}
       </AnimatePresence>
-    </div>
+    </>
   );
 }
