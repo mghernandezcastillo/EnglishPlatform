@@ -360,11 +360,17 @@ export interface OralQuestion {
 
 export interface VirtualQuestion {
   id: string;
-  type: 'multiple-choice' | 'fill-in-the-blanks' | 'listening';
+  type: 'multiple-choice' | 'fill-in-the-blanks' | 'listening' | 'reading';
   question: string;
   options?: string[];
   correctAnswer: string;
+  acceptedAnswers?: string[]; // Alternate valid answers/contractions for fill-in-the-blanks
   audioText?: string; // For text-to-speech fallback if no audio recording
+  audioUrl?: string; // Pre-recorded MP3 path, e.g. /audio/eval-listening/<id>.mp3
+  passage?: string; // Short reading text for 'reading' questions
+  explanation?: string; // Concise pedagogical explanation shown in review
+  skill?: 'grammar' | 'vocabulary' | 'listening' | 'reading';
+  classRef?: string; // e.g. "C5 · Daily Routine & Time"
   imageUrl?: string;
 }
 

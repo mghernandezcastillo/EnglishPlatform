@@ -7,6 +7,7 @@
 type AudioCallbacks = {
   onEnd?: () => void;
   onError?: () => void;
+  rate?: number;
 };
 
 let activeUtterance: SpeechSynthesisUtterance | null = null;
@@ -48,7 +49,7 @@ export const playAudio = (
   const utterance = new SpeechSynthesisUtterance(text);
   activeUtterance = utterance;
   utterance.lang = lang;
-  utterance.rate = 0.9;
+  utterance.rate = callbacks.rate ?? 0.9;
   utterance.pitch = 1;
   utterance.volume = 1;
 

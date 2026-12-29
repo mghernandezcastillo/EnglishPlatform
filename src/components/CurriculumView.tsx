@@ -223,7 +223,8 @@ export function CurriculumView() {
                                     </div>
                                     <button 
                                         onClick={() => {
-                                            const url = `${window.location.origin}/?evaluacion=${level.id}`;
+                                            const trackType = TYPE_MAP[activeType] || 'adulto';
+                                            const url = `${window.location.origin}/?evaluacion=${encodeURIComponent(level.id)}&type=${encodeURIComponent(trackType)}`;
                                             const msg = `¡Hola! Aquí tienes el enlace para tu examen de final de nivel (${level.title}). ¡Mucho éxito! 🚀\n\n${url}`;
                                             window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
                                         }}

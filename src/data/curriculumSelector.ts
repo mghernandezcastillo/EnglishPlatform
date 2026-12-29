@@ -1,4 +1,5 @@
 import { CurriculumLevel } from '../types';
+import { getStudioVirtualEvaluation } from './studioVirtualEvaluations';
 
 export const getCurriculumMode = (): 'studio' | 'classic' => {
   if (typeof window !== 'undefined' && window.localStorage) {
@@ -72,7 +73,7 @@ export const getCurriculumForType = async (type?: string, modeOverride?: 'studio
             ...lvl,
             ...studioLvl,
             oralEvaluation: studioLvl.oralEvaluation || lvl.oralEvaluation,
-            virtualEvaluation: studioLvl.virtualEvaluation || lvl.virtualEvaluation,
+            virtualEvaluation: getStudioVirtualEvaluation(studioLvl.id) || studioLvl.virtualEvaluation || lvl.virtualEvaluation,
           };
         });
       } catch (err) {
@@ -103,7 +104,7 @@ export const getCurriculumForType = async (type?: string, modeOverride?: 'studio
               id: cls.id.replace(/^c-teens-/, 'c-adults-')
             })),
             oralEvaluation: studioLvl.oralEvaluation || lvl.oralEvaluation,
-            virtualEvaluation: studioLvl.virtualEvaluation || lvl.virtualEvaluation,
+            virtualEvaluation: getStudioVirtualEvaluation(studioLvl.id) || studioLvl.virtualEvaluation || lvl.virtualEvaluation,
           };
         });
       } catch (err) {
