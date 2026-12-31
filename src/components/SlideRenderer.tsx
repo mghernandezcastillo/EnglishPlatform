@@ -174,6 +174,32 @@ export function resolveStoryDecoderLines(slide?: ClassSlide | null): any[] {
   });
 }
 
+function shuffleStoryTokens(rawPool: string[]): { id: string; text: string }[] {
+  const mapped = rawPool.map((token: string, i: number) => ({ id: `tok-${i}-${token}`, text: token }));
+  if (mapped.length <= 1 || new Set(rawPool).size <= 1) {
+    return mapped;
+  }
+
+  const isSameOrder = (arr: { id: string; text: string }[]) =>
+    arr.every((item, idx) => item.text === rawPool[idx]);
+
+  for (let attempt = 0; attempt < 8; attempt++) {
+    for (let i = mapped.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [mapped[i], mapped[j]] = [mapped[j], mapped[i]];
+    }
+    if (!isSameOrder(mapped)) {
+      return mapped;
+    }
+  }
+
+  const swapIdx = mapped.findIndex(item => item.text !== mapped[0].text);
+  if (swapIdx > 0) {
+    [mapped[0], mapped[swapIdx]] = [mapped[swapIdx], mapped[0]];
+  }
+  return mapped;
+}
+
 export function resolveVerbArenaPool(slide?: ClassSlide | null): any[] | undefined {
   if (!slide) return undefined;
   const rawPool = (slide as any).verbsData || (slide as any).verbs || slide.vocabularyCards || slide.verbArenaData?.verbs || (slide.verbArenaData as any)?.customWords;
@@ -1035,33 +1061,6 @@ export function SlideRenderer({
     setShowGrammarTranslation(false);
   }, [grammarActiveTab]);
 
-  // Effect to load story decoder tokens on change
-  useEffect(() => {
-    const lines = resolveStoryDecoderLines(slide);
-    if ((slide.type === 'story-decoder-embedded' || Boolean(slide.storyDecoderData) || /story decoder|descodificador/i.test(slide.title || '')) && lines.length > 0) {
-      const safeIndex = Math.max(0, Math.min(storyLineIndex, lines.length - 1));
-      const line = lines[safeIndex] || lines[0];
-      if (line) {
-        // Pool easy blocks or words
-        const rawPool = line.puzzle?.easy_blocks && line.puzzle.easy_blocks.length > 0
-          ? line.puzzle.easy_blocks
-          : (line.en ? chunkSentenceIntoBlocks(line.en) : []);
-        
-        const mapped = rawPool.map((token: string, i: number) => ({ id: `tok-${i}-${token}`, text: token }));
-        // Shuffle
-        for (let i = mapped.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [mapped[i], mapped[j]] = [mapped[j], mapped[i]];
-        }
-        setShuffledStoryTokens(mapped);
-        setSelectedTokenIndexes([]);
-        setStoryFeedback('idle');
-        setWordsRevealed(false);
-        setShowStoryTarget(false);
-      }
-    }
-  }, [slide.id, storyLineIndex]);
-
   useEffect(() => {
     setSelectedOption(null);
     setShowResult(false);
@@ -1095,11 +1094,8 @@ export function SlideRenderer({
     setShowWritingExamples({ positive: false, negative: false, question: false });
     setWritingChecked(false);
 
-    // Reset story decoder states
-    setWordsRevealed(false);
-    setStoryLineIndex(0);
+    // Reset story decoder states (shuffledStoryTokens is managed by the Story Decoder loader effect)
     setSelectedTokenIndexes([]);
-    setShuffledStoryTokens([]);
     setStoryFeedback('idle');
     setShowStoryTarget(false);
     setSavedWords(new Set());
@@ -1115,6 +1111,29 @@ export function SlideRenderer({
     setShowGrammarTranslation(false);
     setCopiedHomework(false);
   }, [slide.id]);
+
+  // Effect to load story decoder tokens on change
+  useEffect(() => {
+    const lines = resolveStoryDecoderLines(slide);
+    if ((slide.type === 'story-decoder-embedded' || Boolean(slide.storyDecoderData) || /story decoder|descodificador/i.test(slide.title || '')) && lines.length > 0) {
+      const safeIndex = Math.max(0, Math.min(storyLineIndex, lines.length - 1));
+      const line = lines[safeIndex] || lines[0];
+      if (line) {
+        // Pool easy blocks or words
+        const rawPool = line.puzzle?.easy_blocks && line.puzzle.easy_blocks.length > 0
+          ? line.puzzle.easy_blocks
+          : (line.en ? chunkSentenceIntoBlocks(line.en) : []);
+
+        setShuffledStoryTokens(shuffleStoryTokens(rawPool));
+        setSelectedTokenIndexes([]);
+        setStoryFeedback('idle');
+        setWordsRevealed(false);
+        setShowStoryTarget(false);
+      }
+    } else {
+      setShuffledStoryTokens([]);
+    }
+  }, [slide.id, storyLineIndex]);
 
   // Compact scale: measure parent to scale 1280×720 into available space
   useEffect(() => {
@@ -2680,8 +2699,7 @@ export function SlideRenderer({
                             const blocks = next?.puzzle?.easy_blocks && next.puzzle.easy_blocks.length > 0
                               ? next.puzzle.easy_blocks
                               : (next?.en ? chunkSentenceIntoBlocks(next.en) : []);
-                            const shuffled = [...blocks].map((t: string, i: number) => ({ id: String(i), text: t })).sort(() => Math.random() - 0.5);
-                            setShuffledStoryTokens(shuffled);
+                            setShuffledStoryTokens(shuffleStoryTokens(blocks));
                           }}
                           className="px-5 py-2 sm:px-6 sm:py-2.5 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-600 hover:from-violet-400 hover:to-indigo-500 text-white font-black text-sm sm:text-base lg:text-lg shadow-xl shadow-violet-500/30 hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2"
                         >
@@ -4600,8 +4618,7 @@ export function SlideRenderer({
                         const blocks = next?.puzzle?.easy_blocks && next.puzzle.easy_blocks.length > 0
                           ? next.puzzle.easy_blocks
                           : (next?.en ? chunkSentenceIntoBlocks(next.en) : []);
-                        const shuffled = [...blocks].map((t: string, i: number) => ({ id: String(i), text: t })).sort(() => Math.random() - 0.5);
-                        setShuffledStoryTokens(shuffled);
+                        setShuffledStoryTokens(shuffleStoryTokens(blocks));
                       }}
                       className="px-5 py-2 sm:px-6 sm:py-2.5 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-600 hover:from-violet-400 hover:to-indigo-500 text-white font-black text-sm sm:text-base lg:text-lg shadow-xl shadow-violet-500/30 hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2"
                     >
